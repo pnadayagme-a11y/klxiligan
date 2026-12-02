@@ -1750,6 +1750,33 @@
     }
 
     /* =====================================================
+       LEAVE A REVIEW: star picker
+       ===================================================== */
+    .rv-stars {
+        display: flex;
+        gap: 6px;
+    }
+
+    .rv-stars button {
+        background: none;
+        border: 0;
+        padding: 0 2px;
+        font-size: 38px;
+        line-height: 1;
+        color: #c9c9c9;
+        cursor: pointer;
+    }
+
+    .rv-stars button.on {
+        color: var(--ink);
+    }
+
+    .rv-stars button:focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 2px;
+    }
+
+    /* =====================================================
        TRY THE BOOTH
        ===================================================== */
     .tb-stage {
@@ -2480,8 +2507,68 @@
             <p class="soon" id="reviewEmpty">BE ONE OF OUR FIRST REVIEWS!</p>
 
             <hr class="dash">
-            <p class="book-note">Booked with us? We'd love to hear from you.<br>
-                <a href="https://www.facebook.com/KLXreceiptPhotobooth/reviews" target="_blank"><b>Leave us a review on Facebook</b></a></p>
+
+            <!-- LEAVE A REVIEW: saved to the "Reviews" tab of your Google Sheet, shown here after you approve it -->
+            <div class="bk" id="rvWrap">
+                <h2 class="center">Leave a Review</h2>
+                <p class="small center">BOOKED WITH US? TELL US HOW IT WENT</p>
+
+                <form id="rvForm" novalidate>
+                    <input type="text" id="rvTrap" tabindex="-1" autocomplete="off" aria-hidden="true" style="position: absolute; left: -9999px;">
+
+                    <div class="bk-field">
+                        <span class="bk-legend" id="rvStarsLabel">Your rating</span>
+                        <div class="rv-stars" id="rvStars" role="radiogroup" aria-labelledby="rvStarsLabel"></div>
+                    </div>
+
+                    <div class="bk-two">
+                        <div class="bk-field">
+                            <label for="rvName">Your name</label>
+                            <input type="text" id="rvName" maxlength="30" placeholder="e.g. Ella S." autocomplete="name">
+                            <p class="bk-hint">First name and last initial is fine.</p>
+                        </div>
+                        <div class="bk-field">
+                            <label for="rvEvent">Event</label>
+                            <select id="rvEvent">
+                                <option value="">Choose one</option>
+                                <option>Birthday</option>
+                                <option>Debut</option>
+                                <option>Wedding</option>
+                                <option>Anniversary</option>
+                                <option>Company event</option>
+                                <option>Church event</option>
+                                <option>School event</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="bk-field">
+                        <label for="rvText">Your review</label>
+                        <textarea id="rvText" maxlength="500" placeholder="How was the booth? What did your guests love?"></textarea>
+                        <p class="bk-hint"><span id="rvCount">0</span> / 500</p>
+                    </div>
+
+                    <div class="bk-field">
+                        <label for="rvRef">Booking number (optional)</label>
+                        <input type="text" id="rvRef" maxlength="20" placeholder="e.g. KLX-1124-4821" style="text-transform: uppercase;">
+                    </div>
+
+                    <div class="bk-check">
+                        <input type="checkbox" id="rvOk">
+                        <label for="rvOk">It's okay to show my review and name on the KLX website.</label>
+                    </div>
+
+                    <p class="bk-error" id="rvError" role="alert"></p>
+                    <button type="submit" class="pz-btn dark bk-submit" id="rvSubmit">Send review</button>
+                </form>
+            </div>
+
+            <div class="bk-done" id="rvDone" hidden>
+                <h2>Salamat kaayo!</h2>
+                <p>Your review was sent. We'll post it here once we've checked it.</p>
+                <p class="bk-hint" id="rvTestNote"></p>
+            </div>
         </section>
 
         <!-- FAQ -->
@@ -3731,29 +3818,151 @@
         // { name: "Ella S.", event: "18th Birthday", date: "Nov 2026", stars: 5, text: "Grabe ka nindot! Our guests loved the receipt prints." }
     ];
 
-    (function () {
+    function rvCard(r) {
+        var card = document.createElement("div");
+        card.className = "review";
+        var stars = Math.max(1, Math.min(5, +r.stars || 5));
+        card.innerHTML =
+            '<p class="small center" style="margin: 0;">CUSTOMER COPY</p>' +
+            '<div class="review-stars"></div>' +
+            '<p class="review-text"></p>' +
+            '<hr class="dash" style="margin: 10px 0;">' +
+            '<div class="line"><span>NAME</span><span class="leader"></span><span class="rv-name"></span></div>' +
+            '<div class="line"><span>EVENT</span><span class="leader"></span><span class="rv-event"></span></div>' +
+            '<div class="line"><span>DATE</span><span class="leader"></span><span class="rv-date"></span></div>';
+        card.querySelector(".review-stars").textContent = "★★★★★".slice(0, stars) + "☆☆☆☆☆".slice(0, 5 - stars);
+        card.querySelector(".review-text").textContent = "“" + (r.text || "") + "”";
+        card.querySelector(".rv-name").textContent = r.name || "";
+        card.querySelector(".rv-event").textContent = r.event || "";
+        card.querySelector(".rv-date").textContent = r.date || "";
+        return card;
+    }
+
+    function rvRender(list) {
         var box = document.getElementById("reviewList");
-        REVIEWS.forEach(function (r) {
-            var card = document.createElement("div");
-            card.className = "review";
-            var stars = Math.max(1, Math.min(5, r.stars || 5));
-            card.innerHTML =
-                '<p class="small center" style="margin: 0;">CUSTOMER COPY</p>' +
-                '<div class="review-stars"></div>' +
-                '<p class="review-text"></p>' +
-                '<hr class="dash" style="margin: 10px 0;">' +
-                '<div class="line"><span>NAME</span><span class="leader"></span><span class="rv-name"></span></div>' +
-                '<div class="line"><span>EVENT</span><span class="leader"></span><span class="rv-event"></span></div>' +
-                '<div class="line"><span>DATE</span><span class="leader"></span><span class="rv-date"></span></div>';
-            card.querySelector(".review-stars").textContent = "\u2605\u2605\u2605\u2605\u2605".slice(0, stars) + "\u2606\u2606\u2606\u2606\u2606".slice(0, 5 - stars);
-            card.querySelector(".review-text").textContent = "\u201C" + (r.text || "") + "\u201D";
-            card.querySelector(".rv-name").textContent = r.name || "";
-            card.querySelector(".rv-event").textContent = r.event || "";
-            card.querySelector(".rv-date").textContent = r.date || "";
-            box.appendChild(card);
-        });
-        document.getElementById("reviewEmpty").hidden = REVIEWS.length > 0;
+        box.innerHTML = "";
+        list.forEach(function (r) { box.appendChild(rvCard(r)); });
+        document.getElementById("reviewEmpty").hidden = list.length > 0;
+    }
+
+    rvRender(REVIEWS);
+
+    // approved reviews from your Google Sheet ("Reviews" tab, Approved = YES)
+    (function () {
+        if (isLocalHost() || PAYMENT_UPLOAD_URL.indexOf("PASTE") === 0) return;
+        fetch(PAYMENT_UPLOAD_URL, { method: "POST", body: JSON.stringify({ action: "reviews" }) })
+            .then(function (res) { return res.json(); })
+            .then(function (d) {
+                if (!d || !d.ok || !d.reviews || !d.reviews.length) return;
+                rvRender(REVIEWS.concat(d.reviews));
+            })
+            .catch(function () {});
     })();
+
+    // ----- leave a review form -----
+    var rvStarsValue = 0;
+
+    function rvDrawStars() {
+        var box = document.getElementById("rvStars");
+        box.innerHTML = "";
+        for (var i = 1; i <= 5; i++) {
+            (function (n) {
+                var b = document.createElement("button");
+                b.type = "button";
+                b.textContent = "★";
+                b.className = n <= rvStarsValue ? "on" : "";
+                b.setAttribute("role", "radio");
+                b.setAttribute("aria-checked", n === rvStarsValue ? "true" : "false");
+                b.setAttribute("aria-label", n + " star" + (n > 1 ? "s" : ""));
+                b.onclick = function () { rvStarsValue = n; rvDrawStars(); box.children[n - 1].focus(); };
+                box.appendChild(b);
+            })(i);
+        }
+    }
+    rvDrawStars();
+
+    document.getElementById("rvText").addEventListener("input", function () {
+        document.getElementById("rvCount").textContent = this.value.length;
+    });
+
+    document.getElementById("rvForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var err = document.getElementById("rvError");
+        err.textContent = "";
+        if (document.getElementById("rvTrap").value) return; // bots fill hidden boxes
+
+        var name = document.getElementById("rvName").value.trim();
+        var eventType = document.getElementById("rvEvent").value;
+        var text = document.getElementById("rvText").value.trim();
+        var ref = document.getElementById("rvRef").value.trim().toUpperCase();
+
+        if (!rvStarsValue) { err.textContent = "Please tap the stars to rate us."; return; }
+        if (!name) { err.textContent = "Please add your name."; document.getElementById("rvName").focus(); return; }
+        if (!eventType) { err.textContent = "Please choose your event."; document.getElementById("rvEvent").focus(); return; }
+        if (text.length < 10) { err.textContent = "Please write a few words about your experience."; document.getElementById("rvText").focus(); return; }
+        if (!document.getElementById("rvOk").checked) { err.textContent = "Please tick the box so we can show your review."; return; }
+
+        try {
+            if (localStorage.getItem("klx-review-sent")) {
+                err.textContent = "You already sent a review from this phone. Salamat! Message us if you want to change it.";
+                return;
+            }
+        } catch (x) {}
+
+        var now = new Date();
+        var review = {
+            action: "review",
+            name: name,
+            event: eventType,
+            stars: rvStarsValue,
+            text: text,
+            ref: ref,
+            date: monthNames[now.getMonth()].slice(0, 3) + " " + now.getFullYear()
+        };
+
+        var btn = document.getElementById("rvSubmit");
+        btn.disabled = true;
+        btn.textContent = "Sending...";
+        var test = isLocalHost();
+
+        function viaScript() {
+            return fetch(PAYMENT_UPLOAD_URL, { method: "POST", body: JSON.stringify(review) })
+                .then(function (res) { return res.json(); })
+                .then(function (d) { if (!d || !d.ok) throw new Error("not saved"); });
+        }
+        // backup: email the review to you if the Google Sheet isn't set up for reviews yet
+        function viaEmail() {
+            var fd = new FormData();
+            fd.append("access_key", bkForm.querySelector('input[name="access_key"]').value);
+            fd.append("subject", "New KLX review (" + review.stars + " stars) from " + review.name);
+            fd.append("from_name", "KLX Website Review");
+            fd.append("name", review.name);
+            fd.append("event", review.event);
+            fd.append("stars", review.stars + " / 5");
+            fd.append("review", review.text);
+            fd.append("booking-number", review.ref);
+            return fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Accept": "application/json" }, body: fd })
+                .then(function (res) { return res.json(); })
+                .then(function (d) { if (!d || !d.success) throw new Error("not sent"); });
+        }
+
+        var send = test ? Promise.resolve() : viaScript().catch(viaEmail);
+        send.then(function () {
+            try { localStorage.setItem("klx-review-sent", "1"); } catch (x) {}
+            document.getElementById("rvTestNote").textContent = test
+                ? "TEST MODE: this review was not sent because you're testing on your computer."
+                : "";
+            document.getElementById("rvWrap").hidden = true;
+            document.getElementById("rvDone").hidden = false;
+        })
+        .catch(function () {
+            err.textContent = "Sorry, your review didn't go through. Please try again or message us.";
+        })
+        .then(function () {
+            btn.disabled = false;
+            btn.textContent = "Send review";
+        });
+    });
 
     // ===== GIFT CARDS =====
     var giftForm = document.getElementById("giftForm");
@@ -4998,10 +5207,9 @@
     });
 
     // ===== HIDE EMPTY SECTIONS FROM THE MENU =====
-    // Videos and Reviews come back by themselves once you add a video or a review.
+    // Videos comes back by itself once you add a video.
     (function () {
         document.getElementById("navVideos").hidden = !document.querySelector("#videos .video-grid figure");
-        document.getElementById("navReviews").hidden = REVIEWS.length === 0;
         var n = 0;
         document.querySelectorAll(".menu-list button").forEach(function (b) {
             if (b.hidden) return;
