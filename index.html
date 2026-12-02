@@ -2700,6 +2700,10 @@
                     <div class="tb-layouts" id="tbLayouts" role="group" aria-label="Strip layout"></div>
                 </div>
                 <div class="bk-field">
+                    <span class="bk-legend">Print style</span>
+                    <div class="tb-layouts" id="tbStyles" role="group" aria-label="Print style"></div>
+                </div>
+                <div class="bk-field">
                     <label for="tbCap">Caption on your strip (optional)</label>
                     <input type="text" id="tbCap" maxlength="20" placeholder="e.g. Ella's 18th">
                 </div>
@@ -2722,7 +2726,7 @@
                 </div>
 
                 <div id="tbResult" hidden>
-                    <canvas id="tbCanvas" width="640" height="1894" aria-label="Your KLX photo strip"></canvas>
+                    <canvas id="tbCanvas" width="1280" height="3788" aria-label="Your KLX photo strip"></canvas>
                     <div class="pz-row">
                         <button type="button" class="pz-btn dark" id="tbSave">Save strip</button>
                         <button type="button" class="pz-btn" id="tbShare">Share</button>
@@ -4168,7 +4172,7 @@
         }
         tbBtn.disabled = true;
         tbBtn.textContent = "Opening camera...";
-        navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false })
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false })
             .then(function (stream) {
                 // they left the Games page while the camera popup was open
                 if (!document.getElementById("games").classList.contains("show")) {
@@ -4193,61 +4197,111 @@
             });
     }
 
-    // crop to 4:3, then turn it into black & white thermal printer dots
-    function tbProcess(src, srcW, srcH, mirror) {
-        var W = 260, H = 195;
+    // ----- PRINT STYLES -----
+    var TB_STYLES = [["bw", "B&W"], ["color", "Color"], ["thermal", "Thermal"]];
+    var tbStyle = "bw";
+
+    function tbStyleChips() {
+        var box = document.getElementById("tbStyles");
+        box.innerHTML = "";
+        TB_STYLES.forEach(function (st) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "pz-btn" + (st[0] === tbStyle ? " on" : "");
+            b.textContent = st[1];
+            b.setAttribute("aria-pressed", st[0] === tbStyle ? "true" : "false");
+            b.onclick = function () {
+                tbStyle = st[0];
+                tbStyleChips();
+                if (tbLastShots) tbBuild(tbLastShots);
+            };
+            box.appendChild(b);
+        });
+    }
+
+    // crop to 4:3 in high resolution, full color (the style is added when printing)
+    function tbCrop(src, srcW, srcH, mirror) {
+        var W = 1040, H = 780;
         var sw = srcW, sh = srcH, sx = 0, sy = 0;
         if (srcW / srcH > W / H) { sw = srcH * W / H; sx = (srcW - sw) / 2; }
         else { sh = srcW * H / W; sy = (srcH - sh) / 2; }
-
         var c = document.createElement("canvas");
         c.width = W; c.height = H;
         var x = c.getContext("2d");
+        x.imageSmoothingQuality = "high";
         if (mirror) { x.translate(W, 0); x.scale(-1, 1); }
         x.drawImage(src, sx, sy, sw, sh, 0, 0, W, H);
-        x.setTransform(1, 0, 0, 1, 0, 0);
+        return c;
+    }
 
-        var img = x.getImageData(0, 0, W, H), p = img.data, n = W * H, i;
-        var g = new Float32Array(n), hist = new Array(256).fill(0);
+    // makes the Color, B&W or Thermal version of one photo (saved, so switching is instant)
+    function tbStyled(shot, style) {
+        shot.klxCache = shot.klxCache || {};
+        if (shot.klxCache[style]) return shot.klxCache[style];
+
+        var thermal = style === "thermal";
+        var W = thermal ? 520 : shot.width, H = thermal ? 390 : shot.height;
+        var c = document.createElement("canvas");
+        c.width = W; c.height = H;
+        var x = c.getContext("2d");
+        x.imageSmoothingQuality = "high";
+        x.drawImage(shot, 0, 0, W, H);
+
+        var img = x.getImageData(0, 0, W, H), p = img.data, n = W * H, i, k;
+        var lum = new Float32Array(n), hist = new Array(256).fill(0);
         for (i = 0; i < n; i++) {
-            var v = 0.299 * p[i * 4] + 0.587 * p[i * 4 + 1] + 0.114 * p[i * 4 + 2];
-            g[i] = v;
-            hist[Math.round(v)]++;
+            k = i * 4;
+            lum[i] = 0.299 * p[k] + 0.587 * p[k + 1] + 0.114 * p[k + 2];
+            hist[Math.round(lum[i])]++;
         }
 
-        // boost contrast (ignore the darkest and brightest 2%)
+        // gentle auto contrast (ignore the darkest and brightest 1%)
         var lo = 0, hi = 255, acc = 0, a;
-        for (a = 0; a < 256; a++) { acc += hist[a]; if (acc > n * 0.02) { lo = a; break; } }
+        for (a = 0; a < 256; a++) { acc += hist[a]; if (acc > n * 0.01) { lo = a; break; } }
         acc = 0;
-        for (a = 255; a >= 0; a--) { acc += hist[a]; if (acc > n * 0.02) { hi = a; break; } }
-        if (hi - lo < 30) { lo = 0; hi = 255; }
-        for (i = 0; i < n; i++) {
-            var s = Math.min(1, Math.max(0, (g[i] - lo) / (hi - lo)));
-            g[i] = 255 * Math.pow(s, 0.85);
-        }
+        for (a = 255; a >= 0; a--) { acc += hist[a]; if (acc > n * 0.01) { hi = a; break; } }
+        var range = Math.max(40, hi - lo);
+        function lev(v) { v = (v - lo) / range; return v < 0 ? 0 : v > 1 ? 1 : v; }
 
-        // Floyd-Steinberg dithering
-        for (var yy = 0; yy < H; yy++) {
-            for (var xx = 0; xx < W; xx++) {
-                var k = yy * W + xx, old = g[k], nw = old < 128 ? 0 : 255, e = old - nw;
-                g[k] = nw;
-                if (xx + 1 < W) g[k + 1] += e * 7 / 16;
-                if (yy + 1 < H) {
-                    if (xx > 0) g[k + W - 1] += e * 3 / 16;
-                    g[k + W] += e * 5 / 16;
-                    if (xx + 1 < W) g[k + W + 1] += e / 16;
+        if (style === "color") {
+            for (i = 0; i < n; i++) {
+                k = i * 4;
+                var r = lev(p[k]) * 255, g = lev(p[k + 1]) * 255, bl = lev(p[k + 2]) * 255;
+                var l = 0.299 * r + 0.587 * g + 0.114 * bl;
+                p[k] = Math.max(0, Math.min(255, l + (r - l) * 1.12));
+                p[k + 1] = Math.max(0, Math.min(255, l + (g - l) * 1.12));
+                p[k + 2] = Math.max(0, Math.min(255, l + (bl - l) * 1.12));
+            }
+        } else if (style === "bw") {
+            for (i = 0; i < n; i++) {
+                k = i * 4;
+                var v = 255 * Math.pow(lev(lum[i]), 0.92);
+                p[k] = v; p[k + 1] = v; p[k + 2] = v * 0.98;
+            }
+        } else {
+            // thermal: fine printer dots (Floyd-Steinberg dithering)
+            var t = new Float32Array(n);
+            for (i = 0; i < n; i++) t[i] = 255 * Math.pow(lev(lum[i]), 0.85);
+            for (var yy = 0; yy < H; yy++) {
+                for (var xx = 0; xx < W; xx++) {
+                    var q = yy * W + xx, old = t[q], nw = old < 128 ? 0 : 255, e = old - nw;
+                    t[q] = nw;
+                    if (xx + 1 < W) t[q + 1] += e * 7 / 16;
+                    if (yy + 1 < H) {
+                        if (xx > 0) t[q + W - 1] += e * 3 / 16;
+                        t[q + W] += e * 5 / 16;
+                        if (xx + 1 < W) t[q + W + 1] += e / 16;
+                    }
                 }
             }
-        }
-
-        for (i = 0; i < n; i++) {
-            var on = g[i] < 128;
-            p[i * 4] = on ? 22 : 253;
-            p[i * 4 + 1] = on ? 22 : 252;
-            p[i * 4 + 2] = on ? 22 : 247;
-            p[i * 4 + 3] = 255;
+            for (i = 0; i < n; i++) {
+                k = i * 4;
+                var on = t[i] < 128;
+                p[k] = on ? 22 : 253; p[k + 1] = on ? 22 : 252; p[k + 2] = on ? 22 : 247;
+            }
         }
         x.putImageData(img, 0, 0);
+        shot.klxCache[style] = c;
         return c;
     }
 
@@ -4284,8 +4338,10 @@
     function tbBuild(shots) {
         var c = document.getElementById("tbCanvas");
         var W = 640, H = 1894, PX = 16, PW = 608, top = 24, bot = H - 24;
-        c.width = W; c.height = H;
+        c.width = W * 2; c.height = H * 2; // saved at double size so it stays sharp
         var x = c.getContext("2d");
+        x.setTransform(2, 0, 0, 2, 0, 0);
+        x.imageSmoothingQuality = "high";
         var display = 'VT323, "Courier New", monospace';
         var mono = '"Space Mono", "Courier New", monospace';
         var ink = "#161616";
@@ -4308,8 +4364,8 @@
 
         // your own frame: photos first, then your design on top
         if (L.frame) {
-            x.imageSmoothingEnabled = false;
-            shots.forEach(function (s, i) { x.drawImage(s, 60, py + i * 412, 520, 390); });
+            x.imageSmoothingEnabled = tbStyle !== "thermal";
+            shots.forEach(function (s, i) { x.drawImage(tbStyled(s, tbStyle), 60, py + i * 412, 520, 390); });
             x.imageSmoothingEnabled = true;
             x.drawImage(L.frame, 0, 0, W, H);
             return;
@@ -4336,11 +4392,11 @@
         tbDash(x, y0 + 252);
 
         // the 3 photos
-        x.imageSmoothingEnabled = false;
+        x.imageSmoothingEnabled = tbStyle !== "thermal";
         x.strokeStyle = L.accent;
         shots.forEach(function (s, i) {
             var yy = py + i * 412;
-            x.drawImage(s, 60, yy, 520, 390);
+            x.drawImage(tbStyled(s, tbStyle), 60, yy, 520, 390);
             x.lineWidth = L.deco ? 5 : 3;
             x.strokeRect(60, yy, 520, 390);
         });
@@ -4426,7 +4482,7 @@
                 .then(function () {
                     if (!tbStream) throw new Error("stopped");
                     tbFlash();
-                    shots.push(tbProcess(tbVideo, tbVideo.videoWidth, tbVideo.videoHeight, true));
+                    shots.push(tbCrop(tbVideo, tbVideo.videoWidth, tbVideo.videoHeight, true));
                     shotEl.textContent = num + "/3";
                     return tbWait(600);
                 });
@@ -4438,6 +4494,7 @@
     }
 
     tbChips();
+    tbStyleChips();
     document.getElementById("tbCap").addEventListener("input", function () {
         if (tbLastShots && !document.getElementById("tbResult").hidden) tbBuild(tbLastShots);
     });
@@ -4459,7 +4516,7 @@
             return new Promise(function (resolve, reject) {
                 var url = URL.createObjectURL(f), im = new Image();
                 im.onload = function () {
-                    var s = tbProcess(im, im.naturalWidth, im.naturalHeight, false);
+                    var s = tbCrop(im, im.naturalWidth, im.naturalHeight, false);
                     URL.revokeObjectURL(url);
                     resolve(s);
                 };
@@ -4476,8 +4533,8 @@
 
     document.getElementById("tbSave").onclick = function () {
         var a = document.createElement("a");
-        a.download = "klx-photo-strip.png";
-        a.href = document.getElementById("tbCanvas").toDataURL("image/png");
+        a.download = "klx-photo-strip.jpg";
+        a.href = document.getElementById("tbCanvas").toDataURL("image/jpeg", 0.92);
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -4489,13 +4546,13 @@
     } else {
         tbShareBtn.onclick = function () {
             document.getElementById("tbCanvas").toBlob(function (blob) {
-                var file = new File([blob], "klx-photo-strip.png", { type: "image/png" });
+                var file = new File([blob], "klx-photo-strip.jpg", { type: "image/jpeg" });
                 if (navigator.canShare && navigator.canShare({ files: [file] })) {
                     navigator.share({ files: [file], title: "My KLX strip", text: "Tried the KLX booth! @klxiligan" }).catch(function () {});
                 } else {
                     document.getElementById("tbSave").click();
                 }
-            });
+            }, "image/jpeg", 0.92);
         };
     }
 
