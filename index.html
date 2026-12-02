@@ -1815,6 +1815,17 @@
         padding: 2px 8px;
     }
 
+    .tb-layouts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .tb-layouts .pz-btn {
+        flex: 1 1 40%;
+        font-size: 18px;
+    }
+
     #tbCanvas {
         display: block;
         width: 100%;
@@ -2684,17 +2695,21 @@
                 <h2 class="center">01 Try the Booth</h2>
                 <p class="center">Strike a pose! Take 3 shots and get your own KLX receipt strip, just like at our events.</p>
 
+                <div class="bk-field">
+                    <span class="bk-legend">Pick your layout</span>
+                    <div class="tb-layouts" id="tbLayouts" role="group" aria-label="Strip layout"></div>
+                </div>
+                <div class="bk-field">
+                    <label for="tbCap">Caption on your strip (optional)</label>
+                    <input type="text" id="tbCap" maxlength="20" placeholder="e.g. Ella's 18th">
+                </div>
+
                 <div id="tbCam">
                     <div class="tb-stage">
                         <video id="tbVideo" playsinline muted autoplay hidden></video>
                         <div class="tb-idle" id="tbIdle">TAP START CAMERA<br><span class="small">OR USE YOUR OWN PHOTOS</span></div>
                         <div class="tb-count" id="tbCount" aria-live="assertive"></div>
                         <div class="tb-shots" id="tbShots" hidden>0/3</div>
-                    </div>
-
-                    <div class="bk-field">
-                        <label for="tbCap">Caption on your strip (optional)</label>
-                        <input type="text" id="tbCap" maxlength="20" placeholder="e.g. Ella's 18th">
                     </div>
 
                     <div class="pz-row">
@@ -2712,7 +2727,7 @@
                         <button type="button" class="pz-btn dark" id="tbSave">Save strip</button>
                         <button type="button" class="pz-btn" id="tbShare">Share</button>
                     </div>
-                    <p class="bk-hint center">Post it and tag us @klxiligan! Want the real thing at your event? <a href="#availability" onclick="goToBooking(); return false;">Book your date</a></p>
+                    <p class="bk-hint center">Tap another layout above to change it, no need to retake. Post it and tag us @klxiligan! Want the real thing at your event? <a href="#availability" onclick="goToBooking(); return false;">Book your date</a></p>
                     <p class="center" style="margin: 0;"><button type="button" class="link-btn" id="tbAgain">Take new photos</button></p>
                 </div>
             </div>
@@ -3968,7 +3983,166 @@
     // Takes 3 photos with the phone camera and prints them as a black & white KLX receipt strip.
     var tbVideo = document.getElementById("tbVideo");
     var tbBtn = document.getElementById("tbStart");
-    var tbStream = null, tbBusy = false;
+    var tbStream = null, tbBusy = false, tbLastShots = null;
+
+    // ----- STRIP LAYOUTS (built in, no files needed) -----
+    var TB_LAYOUTS = [
+        { key: "classic", name: "Classic", slogan: "* SAY CLICKS *", accent: "#161616", colors: [],
+          rows: [["SHOTS", "x3"], ["MEMORIES", "UNLI"], ["TOTAL", "SMILES"]] },
+        { key: "holiday", name: "Holiday", slogan: "MERRY CLICKMAS", accent: "#b3261e", deco: "snow", colors: ["#b3261e", "#1e7a46"],
+          rows: [["JOY", "x3"], ["CHEER", "UNLI"], ["TOTAL", "MERRY"]] },
+        { key: "birthday", name: "Birthday", slogan: "HAPPY BIRTHDAY", accent: "#d6336c", deco: "confetti", colors: ["#d6336c", "#f2b705", "#1fa2a6", "#7048e8"],
+          rows: [["CAKE", "x1"], ["WISHES", "UNLI"], ["TOTAL", "SMILES"]] },
+        { key: "love", name: "Love", slogan: "FOREVER STARTS HERE", accent: "#c2255c", deco: "hearts", colors: ["#c2255c", "#e64980"],
+          rows: [["KILIG", "x3"], ["LOVE", "UNLI"], ["TOTAL", "FOREVER"]] }
+    ];
+
+    // ----- YOUR OWN FRAMES (optional) -----
+    // EDIT: design a frame on the KLX frame template (640 x 1894 px PNG, the 3 photo boxes see-through),
+    // put it in a folder named "frames" next to index.html, then list it below.
+    // Frames that don't exist are hidden automatically.
+    var BOOTH_FRAMES = [
+        { name: "Good Times", img: "frames/printed-by-klx.png" }
+        // , { name: "Pastel Garden", img: "frames/pastel garden.png" }
+    ];
+
+    var tbLayout = "classic";
+
+    BOOTH_FRAMES.forEach(function (f, i) {
+        var L = { key: "frame" + i, name: f.name, frame: null };
+        var im = new Image();
+        im.onload = function () { L.frame = im; tbChips(); };
+        im.src = f.img;
+        TB_LAYOUTS.push(L);
+    });
+
+    function tbCurrent() {
+        for (var i = 0; i < TB_LAYOUTS.length; i++) {
+            if (TB_LAYOUTS[i].key === tbLayout) return TB_LAYOUTS[i];
+        }
+        return TB_LAYOUTS[0];
+    }
+
+    function tbChips() {
+        var box = document.getElementById("tbLayouts");
+        box.innerHTML = "";
+        TB_LAYOUTS.forEach(function (L) {
+            if ("frame" in L && !L.frame) return; // custom frame still loading or missing
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "pz-btn" + (L.key === tbLayout ? " on" : "");
+            b.textContent = L.name;
+            b.setAttribute("aria-pressed", L.key === tbLayout ? "true" : "false");
+            b.onclick = function () {
+                tbLayout = L.key;
+                tbChips();
+                if (tbLastShots) tbBuild(tbLastShots);
+            };
+            box.appendChild(b);
+        });
+    }
+
+    // same "random" spots every time, so the strip doesn't jump around when you switch
+    function tbRand(seed) {
+        var v = seed;
+        return function () { v = (v * 16807) % 2147483647; return (v - 1) / 2147483646; };
+    }
+
+    function tbSnowflake(x, cx, cy, sz, c) {
+        x.save();
+        x.strokeStyle = c;
+        x.lineWidth = 2.5;
+        x.lineCap = "round";
+        for (var k = 0; k < 3; k++) {
+            var a = k * Math.PI / 3;
+            x.beginPath();
+            x.moveTo(cx - Math.cos(a) * sz, cy - Math.sin(a) * sz);
+            x.lineTo(cx + Math.cos(a) * sz, cy + Math.sin(a) * sz);
+            x.stroke();
+        }
+        x.restore();
+    }
+
+    function tbHeart(x, cx, cy, sz, c) {
+        x.save();
+        x.fillStyle = c;
+        x.beginPath();
+        x.moveTo(cx, cy + sz * 0.9);
+        x.bezierCurveTo(cx - sz * 1.6, cy - sz * 0.2, cx - sz * 0.6, cy - sz * 1.3, cx, cy - sz * 0.4);
+        x.bezierCurveTo(cx + sz * 0.6, cy - sz * 1.3, cx + sz * 1.6, cy - sz * 0.2, cx, cy + sz * 0.9);
+        x.fill();
+        x.restore();
+    }
+
+    function tbConfetti(x, cx, cy, sz, c, rot) {
+        x.save();
+        x.translate(cx, cy);
+        x.rotate(rot);
+        x.fillStyle = c;
+        x.fillRect(-sz / 2, -sz / 4, sz, sz / 2);
+        x.restore();
+    }
+
+    function tbTree(x, cx, cy) {
+        x.save();
+        x.fillStyle = "#1e7a46";
+        [[-40, 14], [-24, 20], [-6, 26]].forEach(function (t) {
+            x.beginPath();
+            x.moveTo(cx, cy + t[0]);
+            x.lineTo(cx - t[1], cy + t[0] + 26);
+            x.lineTo(cx + t[1], cy + t[0] + 26);
+            x.closePath();
+            x.fill();
+        });
+        x.fillStyle = "#6b3e1f";
+        x.fillRect(cx - 5, cy + 20, 10, 12);
+        x.fillStyle = "#f2b705";
+        tbHeart(x, cx, cy - 44, 5, "#f2b705");
+        x.restore();
+    }
+
+    function tbBalloon(x, cx, cy, c) {
+        x.save();
+        x.fillStyle = c;
+        x.beginPath();
+        x.ellipse(cx, cy - 12, 15, 19, 0, 0, Math.PI * 2);
+        x.fill();
+        x.strokeStyle = "#161616";
+        x.lineWidth = 1.5;
+        x.beginPath();
+        x.moveTo(cx, cy + 7);
+        x.quadraticCurveTo(cx + 7, cy + 24, cx - 2, cy + 42);
+        x.stroke();
+        x.restore();
+    }
+
+    function tbDeco(x, L, fromY, toY) {
+        var r = tbRand(7), spots = [], y;
+        for (y = fromY + 10; y < toY - 20; y += 64) {
+            spots.push([28 + r() * 20, y + r() * 36]);
+            spots.push([592 + r() * 20, y + r() * 36]);
+        }
+        spots.forEach(function (pt, i) {
+            var c = L.colors[i % L.colors.length];
+            if (L.deco === "snow") tbSnowflake(x, pt[0], pt[1], 7 + r() * 4, c);
+            if (L.deco === "hearts") tbHeart(x, pt[0], pt[1], 7 + r() * 4, c);
+            if (L.deco === "confetti") tbConfetti(x, pt[0], pt[1], 12 + r() * 6, c, r() * Math.PI);
+        });
+
+        // header corners
+        if (L.deco === "snow") {
+            tbTree(x, 80, 110); tbTree(x, 560, 110);
+            tbSnowflake(x, 125, 70, 8, "#b3261e"); tbSnowflake(x, 515, 70, 8, "#b3261e");
+        }
+        if (L.deco === "confetti") {
+            tbBalloon(x, 66, 105, L.colors[0]); tbBalloon(x, 98, 92, L.colors[1]);
+            tbBalloon(x, 542, 92, L.colors[2]); tbBalloon(x, 574, 105, L.colors[3]);
+        }
+        if (L.deco === "hearts") {
+            tbHeart(x, 82, 100, 22, L.colors[0]); tbHeart(x, 118, 132, 11, L.colors[1]);
+            tbHeart(x, 558, 100, 22, L.colors[0]); tbHeart(x, 522, 132, 11, L.colors[1]);
+        }
+    }
 
     function tbWait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
     function tbError(msg) { document.getElementById("tbError").textContent = msg || ""; }
@@ -4115,6 +4289,7 @@
         var display = 'VT323, "Courier New", monospace';
         var mono = '"Space Mono", "Courier New", monospace';
         var ink = "#161616";
+        var L = tbCurrent();
 
         // dark table + receipt paper with torn edges
         x.fillStyle = "#1d1d1d";
@@ -4128,8 +4303,19 @@
         }
         x.fill();
 
-        // header
         var y0 = top + 10;
+        var py = y0 + 280;
+
+        // your own frame: photos first, then your design on top
+        if (L.frame) {
+            x.imageSmoothingEnabled = false;
+            shots.forEach(function (s, i) { x.drawImage(s, 60, py + i * 412, 520, 390); });
+            x.imageSmoothingEnabled = true;
+            x.drawImage(L.frame, 0, 0, W, H);
+            return;
+        }
+
+        // header
         x.fillStyle = ink;
         x.strokeStyle = ink;
         x.textAlign = "center";
@@ -4137,8 +4323,9 @@
         x.fillText("KLX", W / 2, y0 + 110);
         x.font = "18px " + mono;
         x.fillText("RECEIPT PHOTOBOOTH / ILIGAN", W / 2, y0 + 145);
-        var cap = document.getElementById("tbCap").value.trim().toUpperCase() || "* SAY CLICKS *";
+        var cap = document.getElementById("tbCap").value.trim().toUpperCase() || L.slogan;
         rmFit(x, cap, 500, 44, display);
+        x.fillStyle = L.accent;
         x.fillText(cap, W / 2, y0 + 192);
         var d = new Date();
         x.font = "16px " + mono;
@@ -4150,21 +4337,22 @@
 
         // the 3 photos
         x.imageSmoothingEnabled = false;
-        var py = y0 + 280;
+        x.strokeStyle = L.accent;
         shots.forEach(function (s, i) {
             var yy = py + i * 412;
             x.drawImage(s, 60, yy, 520, 390);
-            x.lineWidth = 3;
+            x.lineWidth = L.deco ? 5 : 3;
             x.strokeRect(60, yy, 520, 390);
         });
+        x.strokeStyle = ink;
         x.imageSmoothingEnabled = true;
 
         // footer
         var fy = py + 3 * 412;
         tbDash(x, fy + 6);
-        tbRow(x, "SHOTS", "x3", fy + 56, false);
-        tbRow(x, "MEMORIES", "UNLI", fy + 96, false);
-        tbRow(x, "TOTAL", "SMILES", fy + 142, true);
+        tbRow(x, L.rows[0][0], L.rows[0][1], fy + 56, false);
+        tbRow(x, L.rows[1][0], L.rows[1][1], fy + 96, false);
+        tbRow(x, L.rows[2][0], L.rows[2][1], fy + 142, true);
 
         var bars = [4, 2, 6, 3, 2, 5, 3, 4, 2, 6, 2, 3, 5, 2, 4, 3, 6, 2, 3, 4, 2, 5, 3, 2, 6, 4, 2, 3, 5, 2];
         var bx = 170;
@@ -4177,9 +4365,12 @@
         x.font = "18px " + mono;
         x.fillText("*** THANK YOU FOR CHOOSING KLX ***", W / 2, fy + 265);
         x.fillText("@klxiligan  /  klxphotobooth.space", W / 2, fy + 292);
+
+        if (L.deco) tbDeco(x, L, py, fy);
     }
 
     function tbPrint(shots) {
+        tbLastShots = shots;
         tbBuild(shots);
         document.getElementById("tbCam").hidden = true;
         var res = document.getElementById("tbResult");
@@ -4245,6 +4436,11 @@
             tbPrint(shots);
         }).catch(function () { tbBusy = false; });
     }
+
+    tbChips();
+    document.getElementById("tbCap").addEventListener("input", function () {
+        if (tbLastShots && !document.getElementById("tbResult").hidden) tbBuild(tbLastShots);
+    });
 
     tbBtn.onclick = function () {
         if (tbStream) tbSnap(); else tbStart();
