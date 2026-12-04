@@ -1957,17 +1957,18 @@
 
         <div class="menu-list" id="menuList">
             <button onclick="showPage('home', this)" class="active"><span class="num">01</span><span class="label">Home</span><span class="leader"></span><span class="mark">*</span></button>
-            <button onclick="showPage('photos', this)" id="navPhotos"><span class="num">02</span><span class="label">Photos</span><span class="leader"></span><span class="mark"></span></button>
-            <button onclick="showPage('howto', this)"><span class="num">03</span><span class="label">How to Use</span><span class="leader"></span><span class="mark"></span></button>
-            <button onclick="showPage('videos', this)" id="navVideos"><span class="num">04</span><span class="label">Videos</span><span class="leader"></span><span class="mark"></span></button>
-            <button onclick="showPage('rates', this)"><span class="num">05</span><span class="label">Rates</span><span class="leader"></span><span class="mark"></span></button>
-            <button onclick="showPage('availability', this)" id="navAvailability"><span class="num">06</span><span class="label">Book Now</span><span class="leader"></span><span class="mark"></span></button>
-            <button onclick="showPage('reviews', this)" id="navReviews"><span class="num">07</span><span class="label">Reviews</span><span class="leader"></span><span class="mark"></span></button>
-            <button onclick="showPage('faq', this)"><span class="num">08</span><span class="label">FAQ</span><span class="leader"></span><span class="mark"></span></button>
-            <button onclick="showPage('gifts', this)"><span class="num">09</span><span class="label">Gift Cards</span><span class="leader"></span><span class="mark"></span></button>
-            <button onclick="showPage('contact', this)"><span class="num">10</span><span class="label">Contact</span><span class="leader"></span><span class="mark"></span></button>
-            <button onclick="showPage('games', this)" id="navGames"><span class="num">11</span><span class="label">Games</span><span class="leader"></span><span class="mark"></span></button>
-            <button onclick="showPage('myphotos', this)" id="navMyPhotos"><span class="num">12</span><span class="label">My Photos</span><span class="leader"></span><span class="mark"></span></button>
+            <button onclick="showPage('booth', this)" id="navBooth"><span class="num">02</span><span class="label">Try Our Booth</span><span class="leader"></span><span class="mark"></span></button>
+            <button onclick="showPage('photos', this)" id="navPhotos"><span class="num">03</span><span class="label">Photos</span><span class="leader"></span><span class="mark"></span></button>
+            <button onclick="showPage('howto', this)"><span class="num">04</span><span class="label">How to Use</span><span class="leader"></span><span class="mark"></span></button>
+            <button onclick="showPage('videos', this)" id="navVideos"><span class="num">05</span><span class="label">Videos</span><span class="leader"></span><span class="mark"></span></button>
+            <button onclick="showPage('rates', this)"><span class="num">06</span><span class="label">Rates</span><span class="leader"></span><span class="mark"></span></button>
+            <button onclick="showPage('availability', this)" id="navAvailability"><span class="num">07</span><span class="label">Book Now</span><span class="leader"></span><span class="mark"></span></button>
+            <button onclick="showPage('reviews', this)" id="navReviews"><span class="num">08</span><span class="label">Reviews</span><span class="leader"></span><span class="mark"></span></button>
+            <button onclick="showPage('faq', this)"><span class="num">09</span><span class="label">FAQ</span><span class="leader"></span><span class="mark"></span></button>
+            <button onclick="showPage('gifts', this)"><span class="num">10</span><span class="label">Gift Cards</span><span class="leader"></span><span class="mark"></span></button>
+            <button onclick="showPage('contact', this)"><span class="num">11</span><span class="label">Contact</span><span class="leader"></span><span class="mark"></span></button>
+            <button onclick="showPage('games', this)" id="navGames"><span class="num">12</span><span class="label">Games</span><span class="leader"></span><span class="mark"></span></button>
+            <button onclick="showPage('myphotos', this)" id="navMyPhotos"><span class="num">13</span><span class="label">My Photos</span><span class="leader"></span><span class="mark"></span></button>
         </div>
 
         <hr class="dash">
@@ -2029,7 +2030,7 @@
                 </figure>
             </div>
             <button type="button" class="pz-btn dark bk-submit" onclick="showPage('photos', document.getElementById('navPhotos'))">See more prints</button>
-            <button type="button" class="pz-btn bk-submit" onclick="showPage('games', document.getElementById('navGames'))">Try the booth on your phone</button>
+            <button type="button" class="pz-btn bk-submit" onclick="showPage('booth', document.getElementById('navBooth'))">Try our booth on your phone</button>
 
             <!-- KLX SO FAR (edit the numbers in the script: search STATS) -->
             <div id="statsWrap" hidden>
@@ -2773,14 +2774,13 @@
         </section>
 
         <!-- GAMES -->
-        <section id="games" class="page">
-            <h1>Games</h1>
-            <p class="small center">PLAY WHILE YOU WAIT FOR YOUR PRINTS</p>
+        <section id="booth" class="page">
+            <h1>Try Our Booth</h1>
+            <p class="small center">SNAP A SAMPLE WITH OUR TEMPLATES</p>
             <hr class="dash">
 
-            <!-- TRY THE BOOTH: 3 selfies printed as a KLX receipt strip -->
+            <!-- TRY OUR BOOTH: pick a layout, snap, save your KLX print -->
             <div class="pz bk" id="tb">
-                <h2 class="center">01 Try the Booth</h2>
                 <p class="center">Strike a pose! Pick a layout, take your shots, and get your own KLX print, just like at our events.</p>
 
                 <div class="bk-field">
@@ -2824,10 +2824,17 @@
                 </div>
             </div>
 
+        </section>
+
+        <section id="games" class="page">
+            <h1>Games</h1>
+            <p class="small center">PLAY WHILE YOU WAIT FOR YOUR PRINTS</p>
             <hr class="dash">
 
+            <p class="bk-hint center">Looking for Try the Booth? It has its own page now: <a href="#booth" onclick="showPage('booth', document.getElementById('navBooth')); return false;">Try Our Booth</a></p>
+
             <div class="pz">
-                <h2 class="center">02 Slide Puzzle</h2>
+                <h2 class="center">01 Slide Puzzle</h2>
                 <p class="center">Tap a tile next to the empty box to slide it. Rebuild the picture!</p>
 
                 <div class="pz-stats">
@@ -2866,7 +2873,7 @@
             <hr class="dash">
 
             <div class="bk">
-                <h2 class="center">03 Make Your KLX Receipt</h2>
+                <h2 class="center">02 Make Your KLX Receipt</h2>
                 <p class="center">Type your name and get your own KLX receipt to post on your story!</p>
 
                 <div class="bk-two">
@@ -3006,11 +3013,9 @@
         window.scrollTo(0, 0);
 
         // the puzzle needs to measure its size once the Games page is visible
-        if (pageId === 'games') {
-            pzLayout();
-        } else {
-            tbStop(); // turn the camera off when leaving Games
-        }
+        if (pageId === 'games') pzLayout();
+        // turn the camera off when leaving Try Our Booth
+        if (pageId !== 'booth') tbStop();
     }
 
     // "Book your date" button on the Rates page
@@ -4541,8 +4546,8 @@
         tbBtn.textContent = "Opening camera...";
         navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false })
             .then(function (stream) {
-                // they left the Games page while the camera popup was open
-                if (!document.getElementById("games").classList.contains("show")) {
+                // they left Try Our Booth while the camera popup was open
+                if (!document.getElementById("booth").classList.contains("show")) {
                     stream.getTracks().forEach(function (t) { t.stop(); });
                     tbStop();
                     return;
