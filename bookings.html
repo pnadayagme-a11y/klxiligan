@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>KLX Booking Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=Space+Mono:wght@400;700&display=swap">
+<style>
+/* VOICE: playful but clear, a shop counter at a glance
+   IDEA: a spike of printed receipts, one per booking
+   PICTURE: the board itself, receipt cards in three columns
+   COLOUR and TYPE: paper white, ink black, one red stamp; VT323 + Space Mono
+   LAYOUT: tally strip, then This week / Next week / Later, done tucked below */
+:root{color-scheme:light dark;--bg:light-dark(#ecebe6,#141414);--ink:light-dark(#111,#f2f1ec);--paper:#fffefa;--pink:#111;--mut:light-dark(#5d5d58,#a9a8a2);--red:#d6261f;--line:light-dark(#cfcdc5,#333)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Space Mono",ui-monospace,monospace;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hd{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px;padding-bottom:0}
+.hd h1{font:400 clamp(40px,6vw,56px)/1 VT323,monospace;margin:0;letter-spacing:.5px}
+.hd p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.add{background:var(--ink);color:var(--bg);border:0;border-radius:6px;padding:0 18px;min-height:44px;font-weight:700;cursor:pointer}
+.add:focus-visible,.tk:focus-visible,.ed:focus-visible,.tab:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tally{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:18px}
+.tally div{background:var(--bg);padding:10px 14px}
+.tally b{display:block;font:400 36px/1 VT323,monospace}
+.tally span{font-size:13px;color:var(--mut)}
+.tally .warn b{color:var(--red)}
+@media(max-width:600px){.tally{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap}a.add{display:inline-flex;align-items:center;text-decoration:none}.add.sec{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.rc .cn{font-size:12px;margin-top:6px}.rc .cn summary{cursor:pointer;min-height:32px;display:flex;align-items:center}.rc .cn pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.4 "Space Mono",monospace;margin:6px 0 0;background:#f3f2ed;padding:8px}
+</style>
+<header class="band hd">
+  <div>
+    <h1>KLX BOOKING BOARD</h1>
+    <p id="sub">Live from the KLX Google Calendar.</p>
+  </div>
+  <div class="hbtns"><button class="add sec" id="refBtn" type="button">↻ Refresh</button><a class="add" id="addBtn" href="https://calendar.google.com/calendar/r/eventedit" target="_blank" rel="noopener">+ Add in Google Calendar</a></div>
+</header>
+<section class="band" style="padding-top:0;padding-bottom:0">
+  <div class="tally" id="tally"></div>
+  <p class="note" id="status">Loading bookings…</p>
+</section>
+
+<style>
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.col h2{font:400 30px/1 VT323,monospace;margin:0 0 4px;display:flex;justify-content:space-between;border-bottom:2px dashed var(--ink);padding-bottom:6px}
+.col h2 small{font:13px "Space Mono",monospace;color:var(--mut);align-self:end}
+.col .rng{font-size:13px;color:var(--mut);margin:0 0 12px}
+.stack{display:grid;gap:16px}
+.empty{border:2px dashed var(--line);border-radius:6px;padding:22px 14px;text-align:center;color:var(--mut);font-size:14px}
+@media(max-width:900px){.board{grid-template-columns:minmax(0,1fr)}}
+.rc{position:relative;background:var(--paper);color:#111;padding:16px 16px 14px;box-shadow:0 2px 0 rgba(0,0,0,.06),0 10px 24px -14px rgba(0,0,0,.45);
+  -webkit-mask:radial-gradient(circle 6px at 50% 0,#0000 98%,#000) 0 0/14px 51% repeat-x,radial-gradient(circle 6px at 50% 100%,#0000 98%,#000) 0 100%/14px 51% repeat-x;
+  mask:radial-gradient(circle 6px at 50% 0,#0000 98%,#000) 0 0/14px 51% repeat-x,radial-gradient(circle 6px at 50% 100%,#0000 98%,#000) 0 100%/14px 51% repeat-x;
+  animation:print .45s ease-out both}
+@keyframes print{from{transform:translateY(-10px);opacity:0}}
+.rc .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px dashed #999;padding:4px 0 8px}
+.rc .dt{font:400 34px/1 VT323,monospace}
+.rc .tm{font-weight:700;white-space:nowrap}
+.rc .cd{font-size:12px;font-weight:700;background:#111;color:#fff;padding:1px 7px;border-radius:3px;white-space:nowrap}
+.rc .cd.today{background:var(--red)}
+.rc h3{font:400 26px/1.05 VT323,monospace;margin:10px 0 2px;text-transform:uppercase;overflow-wrap:anywhere}
+.rc .pk{font-size:13px;font-weight:700;letter-spacing:.3px}
+.rc dl{margin:10px 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font-size:13px;border-top:1px dashed #999;padding-top:8px}
+.rc dt{color:#666}.rc dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.rc dd.miss{color:#b0aea6;font-style:italic}
+.ticks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tk{min-height:44px;border:2px solid #111;background:#fff;border-radius:4px;cursor:pointer;font-size:12px;font-weight:700;color:#111;padding:4px 6px}
+.tk[aria-pressed=true]{background:#111;color:#fff}
+.tk[aria-pressed=true]::before{content:"✓ "}
+.tk[aria-pressed=false]::before{content:"○ "}
+.ft{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
+.bar{height:22px;flex:1;background:repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 3px,#111 3px 4px,#fff 4px 7px,#111 7px 10px,#fff 10px 11px);opacity:.85}
+.ed{background:none;border:0;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px;font-size:13px;color:#111}
+.stamp{position:absolute;right:12px;top:58px;transform:rotate(-12deg);border:3px solid var(--red);color:var(--red);font:400 22px/1 VT323,monospace;padding:2px 8px;border-radius:4px;opacity:.9;pointer-events:none}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 14px;margin-bottom:8px;scrollbar-width:thin}
+.tab{flex:none;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:transparent;border-radius:999px;cursor:pointer;font-weight:700;font-size:14px;white-space:nowrap}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tab small{font-weight:400;opacity:.75;margin-left:4px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;align-items:start}
+.mhead{font:400 34px/1 VT323,monospace;margin:0 0 14px;border-bottom:2px dashed var(--ink);padding-bottom:6px;display:flex;justify-content:space-between;gap:10px}
+.mhead small{font:13px "Space Mono",monospace;color:var(--mut);align-self:end}
+.rc.past{opacity:.6}
+.mnav{display:flex;gap:8px}.mnav button{min-height:44px;min-width:44px;border:2px solid var(--ink);background:transparent;border-radius:6px;cursor:pointer;font-weight:700;font-size:18px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:2px solid var(--ink);background:var(--line);gap:1px}
+.cal .wd{background:var(--ink);color:var(--bg);text-align:center;font:400 20px/1.6 VT323,monospace}
+.cell{background:var(--paper);color:#111;min-height:118px;padding:6px;display:flex;flex-direction:column;gap:4px}
+.cell.out{background:light-dark(#f2f1ec,#262624);color:#999}
+.cell .dn{font:400 22px/1 VT323,monospace}
+.cell.today .dn{background:var(--red);color:#fff;border-radius:3px;padding:0 6px;align-self:flex-start}
+.chip{display:block;width:100%;text-align:left;border:2px solid #111;background:#fff;color:#111;border-radius:3px;padding:4px 6px;font-size:12px;line-height:1.3;cursor:pointer;overflow:hidden}
+.chip b{display:block;font-size:11px}
+.chip .ev{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:700}
+.chip .st{display:block;font-size:10px;margin-top:2px;color:#555}
+.chip.ready{background:#111;color:#fff}.chip.ready .st{color:#ffd9d7}
+.chip.pastc{opacity:.55}
+.chip:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+.agenda{display:none}
+.ag-day{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.ag-day .d{font:400 30px/1 VT323,monospace;text-align:center}.ag-day .d small{display:block;font:12px "Space Mono",monospace;color:var(--mut)}
+.ag-day .chips{display:grid;gap:6px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut);margin-top:10px}
+.legend i{display:inline-block;width:14px;height:14px;border:2px solid var(--ink);vertical-align:-2px;margin-right:5px;border-radius:2px}.legend i.k{background:var(--ink)}
+@media(max-width:700px){.cal{display:none}.agenda{display:block}}
+.pv .rc{width:min(380px,100%);margin:auto}
+.done-wrap{margin-top:28px}
+.done-wrap summary{cursor:pointer;font:400 24px VT323,monospace;min-height:44px;display:flex;align-items:center}
+.done-wrap .stack{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));opacity:.7}
+</style>
+<main class="band">
+  <nav class="tabs" id="tabs" aria-label="Choose month"></nav>
+  <div class="board" id="board"></div>
+  <details class="done-wrap" id="doneWrap"><summary id="doneSum">Done</summary><div class="stack" id="done"></div></details>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto;z-index:9}
+.ov.on{display:flex}
+.fm{background:var(--paper);color:#111;width:min(520px,100%);padding:22px;border-radius:6px}
+.fm h2{font:400 32px/1 VT323,monospace;margin:0 0 14px}
+.fm label{display:block;font-size:13px;font-weight:700;margin-top:10px}
+.fm input,.fm select,.fm textarea{width:100%;font-size:16px;padding:10px;border:2px solid #111;border-radius:4px;background:#fff;color:#111;margin-top:4px;min-height:44px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex;gap:16px;margin-top:12px;flex-wrap:wrap}
+.chk label{display:flex;align-items:center;gap:6px;margin:0}
+.chk input{width:22px;height:22px;min-height:0;margin:0}
+.acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.acts button{min-height:44px;padding:0 16px;border-radius:4px;border:2px solid #111;background:#fff;color:#111;font-weight:700;cursor:pointer}
+.acts .pri{background:#111;color:#fff}
+.acts .del{margin-left:auto;border-color:var(--red);color:var(--red)}
+.err{color:var(--red);font-size:13px;min-height:1em;margin-top:8px}
+</style>
+<div class="ov pv" id="pv" role="dialog" aria-modal="true" aria-label="Booking details"><div id="pvIn" style="width:100%"></div></div>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="fmT">
+  <form class="fm" id="fm">
+    <h2 id="fmT">Board details</h2>
+    <p id="fmSub" style="margin:0;font-size:13px;font-weight:700"></p>
+    <label for="f-att">Attendant</label><input id="f-att">
+    <label for="f-note">Board note (team only)</label><textarea id="f-note" rows="3"></textarea>
+    <p style="font-size:13px;color:#555;margin:10px 0 0">Client, time, venue and package come from Google Calendar. Change those there.</p>
+    <p class="err" id="fErr"></p>
+    <div class="acts">
+      <button type="button" class="pri" id="saveBtn">Save</button>
+      <button type="button" id="cancel">Cancel</button>
+      <button type="button" class="del" id="del">Hide from board</button>
+    </div>
+  </form>
+</div>
+
+<div class="ov" id="pinOv" role="dialog" aria-modal="true" aria-label="Team PIN"><form class="fm" id="pinFm"><h2>TEAM PIN</h2><p style="font-size:14px;margin:0">Enter the KLX team PIN to see bookings.</p><label for="pinIn">PIN</label><input id="pinIn" type="password" autocomplete="current-password" required><p class="err" id="pinMsg"></p><div class="acts"><button class="pri" type="button" id="pinGo">Open board</button></div></form></div>
+<script>
+{
+const $=s=>document.getElementById(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAYS=['SUN','MON','TUE','WED','THU','FRI','SAT'],MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const pd=s=>{const[y,m,d]=String(s||'').split('-').map(Number);return new Date(y||1970,(m||1)-1,d||1)};
+const today=new Date();today.setHours(0,0,0,0);
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const mon=addD(today,-((today.getDay()+6)%7)),nmon=addD(mon,7),lmon=addD(mon,14);
+const fmtR=(a,b)=>`${MON[a.getMonth()]} ${a.getDate()} to ${MON[b.getMonth()]} ${b.getDate()}`;
+const t12=t=>{if(!t)return'';const[h,m]=t.split(':').map(Number);return`${(h%12)||12}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`};
+let col=null,rows=[],editing=null,readOnly=false;
+
+function bucket(b){const d=pd(b.date);if(d<today)return'done';if(d<nmon)return'now';if(d<lmon)return'next';return'later'}
+function countdown(b){const n=Math.round((pd(b.date)-today)/864e5);return n===0?['TODAY','today']:n===1?['TOMORROW','']:[`IN ${n} DAYS`,'']}
+
+function card(b,past){
+  const d=pd(b.date),[cd,cls]=countdown(b);
+  const f=(k,v)=>`<dt>${k}</dt><dd class="${v?'':'miss'}">${v?esc(v):'add'}</dd>`;
+  const ready=b.dp&&b.layout;
+  return`<article class="rc${past?' past':''}" data-id="${esc(b.id)}">
+  <div class="top"><span class="dt">${DAYS[d.getDay()]} ${MON[d.getMonth()]} ${String(d.getDate()).padStart(2,'0')}</span>
+  ${past?'':`<span class="cd ${cls}">${cd}</span>`}</div>
+  <h3>${esc(b.event||'Untitled event')}</h3>
+  <div class="pk">${esc(b.pkg||'Classic')}${(b.time||b.timeText)?` · <span class="tm">${b.time?t12(b.time):esc(b.timeText)}</span>`:' · <span class="tm">time?</span>'}</div>
+  ${ready&&!past?'<span class="stamp">READY</span>':''}
+  <dl>${f('Client',b.client)}${f('Venue',b.venue)}${f('Theme',b.theme)}${f('Payment',b.pay)}${f('Attendant',b.att)}${b.addons?f('Add-ons',b.addons):''}${b.note?f('Board note',b.note):''}${/^https:\/\//.test(b.photos||'')?`<dt>Photos</dt><dd><a href="${esc(b.photos)}" target="_blank" rel="noopener" style="color:#111">Open folder</a></dd>`:''}</dl>${b.desc?`<details class="cn"><summary>Calendar notes</summary><pre>${esc(b.desc)}</pre></details>`:''}
+  ${past?'':`<div class="ticks"><button type="button" class="tk" data-k="dp" aria-pressed="${!!b.dp}">DP PAID</button><button type="button" class="tk" data-k="layout" aria-pressed="${!!b.layout}">LAYOUT DONE</button></div>`}
+  <div class="ft"><span class="bar" aria-hidden="true"></span><button type="button" class="ed">Attendant / note</button></div>
+</article>`}
+
+const FULL=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+const curM=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`;
+let view=curM;try{view=localStorage.getItem('klxView2')||curM}catch(e){}
+const shiftM=(k,n)=>{let[y,m]=k.split('-').map(Number);m+=n;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return`${y}-${String(m).padStart(2,'0')}`};
+function chip(b){
+  const past=bucket(b)==='done',ready=b.dp&&b.layout;
+  const st=past?'done':`${b.dp?'DP ✓':'DP ✗'} · ${b.layout?'LAYOUT ✓':'LAYOUT ✗'}`;
+  return`<button type="button" class="chip${ready&&!past?' ready':''}${past?' pastc':''}" data-open="${esc(b.id)}"><b>${b.time?t12(b.time):(b.timeText?esc(b.timeText):'time?')}</b><span class="ev">${esc(b.event||'Untitled')}</span><span class="st">${st}</span></button>`;
+}
+function monthList(){
+  const ks=new Set([curM,...rows.map(b=>String(b.date).slice(0,7))]);if(view!=='up')ks.add(view);
+  const s=[...ks].filter(k=>/^\d{4}-\d{2}$/.test(k)).sort();
+  const out=[];let [y,m]=s[0].split('-').map(Number);const [ey,em]=s[s.length-1].split('-').map(Number);
+  while(y<ey||(y===ey&&m<=em)){out.push(`${y}-${String(m).padStart(2,'0')}`);m++;if(m>12){m=1;y++}}
+  return out;
+}
+function renderTabs(ms){
+  const lab=k=>{const[y,m]=k.split('-').map(Number);return MON[m-1]+(y!==today.getFullYear()?' '+y:'')};
+  $('tabs').innerHTML=`<button type="button" class="tab" data-v="up" aria-pressed="${view==='up'}">Upcoming</button>`+
+    ms.map(k=>{const n=rows.filter(b=>String(b.date).startsWith(k)).length;return`<button type="button" class="tab" data-v="${k}" aria-pressed="${view===k}">${lab(k)}<small>${n}</small></button>`}).join('');
+  const on=$('tabs').querySelector('[aria-pressed=true]');if(on)on.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+const setView=v=>{view=v;try{localStorage.setItem('klxView2',view)}catch(err){}render()};
+$('tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(t)setView(t.dataset.v)});
+$('board').addEventListener('click',e=>{
+  const n=e.target.closest('[data-nav]');if(n)return setView(shiftM(view,+n.dataset.nav));
+  const c=e.target.closest('[data-open]');if(!c)return;const b=rows.find(r=>r.id===c.dataset.open);if(!b)return;
+  $('pvIn').innerHTML=card(b,bucket(b)==='done');$('pv').classList.add('on');
+});
+$('pv').addEventListener('click',e=>{if(e.target.id==='pv'||e.target.id==='pvIn'||e.target.closest('.ed'))$('pv').classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('pv').classList.remove('on')});
+
+function render(){
+  const ms=monthList();if(view!=='up'&&!ms.includes(view))view='up';
+  renderTabs(ms);
+  if(view!=='up'){
+    const[y,m]=view.split('-').map(Number);
+    const l=rows.filter(b=>String(b.date).startsWith(view)).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+    $('board').className='';
+    const first=new Date(y,m-1,1),dim=new Date(y,m,0).getDate(),start=addD(first,-first.getDay()),n=Math.ceil((first.getDay()+dim)/7)*7;
+    const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const byDay={};for(const b of rows){(byDay[b.date]=byDay[b.date]||[]).push(b)}
+    for(const k in byDay)byDay[k].sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+    let cells='';for(let i=0;i<n;i++){const d=addD(start,i),k=key(d),inM=d.getMonth()===m-1;
+      cells+=`<div class="cell${inM?'':' out'}${d.getTime()===today.getTime()?' today':''}"><span class="dn">${d.getDate()}</span>${(byDay[k]||[]).map(chip).join('')}</div>`}
+    const ag=l.length?[...new Set(l.map(b=>b.date))].map(k=>{const d=pd(k);return`<div class="ag-day"><div class="d">${d.getDate()}<small>${DAYS[d.getDay()]}</small></div><div class="chips">${byDay[k].map(chip).join('')}</div></div>`}).join(''):'<div class="empty">No bookings this month yet.</div>';
+    $('board').innerHTML=`<div class="mhead"><span>${FULL[m-1]} ${y}</span><span class="mnav"><button type="button" data-nav="-1" aria-label="Previous month">‹</button><button type="button" data-nav="1" aria-label="Next month">›</button></span></div>
+      <div class="cal">${DAYS.map(w=>`<div class="wd">${w}</div>`).join('')}${cells}</div><div class="agenda">${ag}</div>
+      <div class="legend"><span><i></i>Still to do</span><span><i class="k"></i>Ready (DP paid + layout done)</span><span>Tap a booking for full details</span></div>`;
+    $('doneWrap').hidden=true;
+    const pend=l.filter(b=>bucket(b)!=='done');
+    $('tally').innerHTML=`<div><b>${l.length}</b><span>bookings in ${MON[m-1]}</span></div><div class="${pend.filter(b=>!b.dp).length?'warn':''}"><b>${pend.filter(b=>!b.dp).length}</b><span>DP pending</span></div><div class="${pend.filter(b=>!b.layout).length?'warn':''}"><b>${pend.filter(b=>!b.layout).length}</b><span>layouts to do</span></div><div><b>${l.length-pend.length}</b><span>done</span></div>`;
+    return;
+  }
+  $('board').className='board';$('doneWrap').hidden=false;
+  const up=rows.filter(b=>bucket(b)!=='done').sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+  const past=rows.filter(b=>bucket(b)==='done').sort((a,b)=>b.date.localeCompare(a.date));
+  const cols=[['now','THIS WEEK',fmtR(mon,addD(nmon,-1))],['next','NEXT WEEK',fmtR(nmon,addD(lmon,-1))],['later','LATER','after '+MON[addD(lmon,-1).getMonth()]+' '+addD(lmon,-1).getDate()]];
+  $('board').innerHTML=cols.map(([k,t,r])=>{const l=up.filter(b=>bucket(b)===k);
+    return`<section class="col"><h2>${t}<small>${l.length} booking${l.length===1?'':'s'}</small></h2><p class="rng">${r}</p><div class="stack">${l.length?l.map(b=>card(b)).join(''):'<div class="empty">Nothing booked. Free to promo!</div>'}</div></section>`}).join('');
+  $('done').innerHTML=past.map(b=>card(b,true)).join('')||'<div class="empty">No past events yet.</div>';
+  $('doneSum').textContent=`Done (${past.length})`;
+  const dpP=up.filter(b=>!b.dp).length,layP=up.filter(b=>!b.layout).length,nx=up[0];
+  $('tally').innerHTML=`<div><b>${up.length}</b><span>upcoming</span></div><div class="${dpP?'warn':''}"><b>${dpP}</b><span>DP pending</span></div><div class="${layP?'warn':''}"><b>${layP}</b><span>layouts to do</span></div><div><b>${nx?esc(countdown(nx)[0]):'none'}</b><span>next event</span></div>`;
+}
+
+function openForm(b){if(!b)return;editing=b;$('fmSub').textContent=b.event||'';$('f-att').value=b.att||'';$('f-note').value=b.note||'';$('fErr').textContent='';$('del').textContent='Hide from board';$('del').dataset.sure='';$('ov').classList.add('on');$('f-att').focus()}
+const closeForm=()=>{$('ov').classList.remove('on');editing=null};
+
+function fail(e){if(e&&e.code==='invalid_argument'){readOnly=true;$('addBtn').hidden=true;$('status').textContent='View only. Ask Faniah for Contributor access to update bookings.'}else{$('status').textContent='Could not save just now. Try again.'}}
+
+$('cancel').addEventListener('click',closeForm);
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeForm()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeForm()});
+const saveDetails=async e=>{
+  if(e)e.preventDefault();if(!editing)return;const b=editing;$('fErr').textContent='Saving…';
+  try{const a=$('f-att').value.trim(),n=$('f-note').value.trim();
+    if(a!==(b.att||''))await setF(b.id,'att',a);
+    if(n!==(b.note||''))await setF(b.id,'note',n);
+    closeForm()}catch(err){$('fErr').textContent='Not saved. Check your connection.'}
+};
+$('fm').addEventListener('submit',saveDetails);$('saveBtn').addEventListener('click',()=>saveDetails());
+$('del').addEventListener('click',async()=>{
+  if(!editing)return;
+  if($('del').dataset.sure!=='1'){$('del').dataset.sure='1';$('del').textContent='Tap again to hide';return}
+  try{await setF(editing.id,'hide','1');closeForm()}catch(err){$('fErr').textContent='Not hidden. Try again.'}
+});
+document.addEventListener('click',async e=>{
+  const art=e.target.closest('.rc');if(!art)return;const b=rows.find(r=>r.id===art.dataset.id);if(!b)return;
+  if(e.target.closest('.ed'))return openForm(b);
+  const tk=e.target.closest('.tk');if(!tk)return;
+  const k=tk.dataset.k;tk.setAttribute('aria-pressed',String(!b[k]));
+  try{await setF(b.id,k,b[k]?'0':'1')}catch(err){tk.setAttribute('aria-pressed',String(!!b[k]));$('status').textContent='Could not save. Check your connection.'}
+});
+
+render();
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbzm3jtruDWfXgX-hVFj6bGod-UxmzYqg8qKYMB9b0OFoLdwBULf7J1kCtoT2WtYPJQf0w/exec';
+let pin='';try{pin=localStorage.getItem('klxPin')||''}catch(e){}
+async function api(params){
+  const r=await fetch(SCRIPT_URL+'?'+new URLSearchParams({pin,...params}));
+  const j=await r.json();
+  if(!j.ok){if(j.error==='pin')askPin('Wrong PIN, try again.');throw new Error(j.error||'error')}
+  return j;
+}
+async function setF(id,field,value){
+  const j=await api({action:'set',id,field,value:String(value)});
+  const i=rows.findIndex(r=>r.id===id);
+  if(j.booking&&i>-1){if(j.booking.hidden)rows.splice(i,1);else rows[i]=j.booking}
+  render();
+}
+let loading=false;
+async function load(){
+  if(!pin)return askPin();if(loading)return;loading=true;
+  $('status').textContent='Syncing with Google Calendar…';
+  try{const j=await api({});rows=(j.events||[]).filter(b=>!b.hidden&&b.date);render();
+    $('status').textContent='Synced with Google Calendar at '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'. Updates every minute.'}
+  catch(e){if(e.message!=='pin')$('status').textContent='Could not reach Google Calendar. Tap Refresh to try again.'}
+  loading=false;
+}
+function askPin(msg){$('pinMsg').textContent=msg||'';$('pinOv').classList.add('on');$('pinIn').focus()}
+const goPin=()=>{pin=$('pinIn').value.trim();if(!pin)return;try{localStorage.setItem('klxPin',pin)}catch(err){}$('pinOv').classList.remove('on');load()};
+$('pinGo').addEventListener('click',goPin);
+$('pinIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();goPin()}});
+$('pinFm').addEventListener('submit',e=>{e.preventDefault();goPin()});
+$('refBtn').addEventListener('click',load);
+setInterval(()=>{if(document.visibilityState==='visible')load()},60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
+if(SCRIPT_URL.startsWith('https://'))load();else $('status').textContent='Setup needed: paste your Apps Script web app URL into SCRIPT_URL.';
+}
+</script>
+</body>
+</html>
