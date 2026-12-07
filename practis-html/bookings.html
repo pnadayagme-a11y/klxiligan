@@ -30,12 +30,12 @@ button,input,select,textarea{font:inherit;color:inherit}
 .hd p{margin:2px 0 0;color:var(--mut);font-size:14px}
 .add{background:var(--ink);color:var(--bg);border:0;border-radius:6px;padding:0 18px;min-height:44px;font-weight:700;cursor:pointer}
 .add:focus-visible,.tk:focus-visible,.ed:focus-visible,.tab:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.tally{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:18px}
+.tally{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:18px}
 .tally div{background:var(--bg);padding:10px 14px}
 .tally b{display:block;font:400 36px/1 VT323,monospace}
 .tally span{font-size:13px;color:var(--mut)}
 .tally .warn b{color:var(--red)}
-@media(max-width:600px){.tally{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.tally{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:420px){.tally{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .note{font-size:13px;color:var(--mut);margin:10px 0 0}
 .hbtns{display:flex;gap:8px;flex-wrap:wrap}a.add{display:inline-flex;align-items:center;text-decoration:none}.add.sec{background:transparent;color:var(--ink);border:2px solid var(--ink)}
 .rc .cn{font-size:12px;margin-top:6px}.rc .cn summary{cursor:pointer;min-height:32px;display:flex;align-items:center}.rc .cn pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.4 "Space Mono",monospace;margin:6px 0 0;background:#f3f2ed;padding:8px}
@@ -76,6 +76,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 .rc dt{color:#666}.rc dd{margin:0;text-align:right;overflow-wrap:anywhere}
 .rc dd.miss{color:#b0aea6;font-style:italic}
 .ticks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rc .attb{grid-column:1/-1;min-height:44px;border:2px dashed #111;background:#fff;color:#111;border-radius:4px;cursor:pointer;font-size:12px;font-weight:700;text-align:left;padding:6px 10px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.attb.set{border-style:solid;background:#f3f2ed}.attb .nm{font:400 20px/1 VT323,monospace;overflow-wrap:anywhere}
+.rc .attb.none .nm{color:var(--red)}
+.chip .at{display:block;font-size:10px;font-weight:700;margin-top:2px}.chip .at.none{color:var(--red)}.chip.ready .at.none{color:#ff9d97}
+.picks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pick{min-height:36px;padding:0 12px;border:2px solid #111;background:#fff;color:#111;border-radius:999px;cursor:pointer;font-size:13px;font-weight:700}
+.pick[aria-pressed=true]{background:#111;color:#fff}
 .tk{min-height:44px;border:2px solid #111;background:#fff;border-radius:4px;cursor:pointer;font-size:12px;font-weight:700;color:#111;padding:4px 6px}
 .tk[aria-pressed=true]{background:#111;color:#fff}
 .tk[aria-pressed=true]::before{content:"✓ "}
@@ -146,7 +153,8 @@ button,input,select,textarea{font:inherit;color:inherit}
   <form class="fm" id="fm">
     <h2 id="fmT">Board details</h2>
     <p id="fmSub" style="margin:0;font-size:13px;font-weight:700"></p>
-    <label for="f-att">Attendant</label><input id="f-att">
+    <label for="f-att">Attendant (who will cater this event)</label><input id="f-att" placeholder="Type a name, or tap below">
+    <div class="picks" id="picks" aria-label="Team members"></div>
     <label for="f-note">Board note (team only)</label><textarea id="f-note" rows="3"></textarea>
     <p style="font-size:13px;color:#555;margin:10px 0 0">Client, time, venue and package come from Google Calendar. Change those there.</p>
     <p class="err" id="fErr"></p>
@@ -186,8 +194,8 @@ function card(b,past){
   <div class="pk">${esc(b.pkg||'Classic')}${(b.time||b.timeText)?` · <span class="tm">${b.time?t12(b.time):esc(b.timeText)}</span>`:' · <span class="tm">time?</span>'}</div>
   ${ready&&!past?'<span class="stamp">READY</span>':''}
   <dl>${f('Client',b.client)}${f('Venue',b.venue)}${f('Theme',b.theme)}${f('Payment',b.pay)}${f('Attendant',b.att)}${b.addons?f('Add-ons',b.addons):''}${b.note?f('Board note',b.note):''}${/^https:\/\//.test(b.photos||'')?`<dt>Photos</dt><dd><a href="${esc(b.photos)}" target="_blank" rel="noopener" style="color:#111">Open folder</a></dd>`:''}</dl>${b.desc?`<details class="cn"><summary>Calendar notes</summary><pre>${esc(b.desc)}</pre></details>`:''}
-  ${past?'':`<div class="ticks"><button type="button" class="tk" data-k="dp" aria-pressed="${!!b.dp}">DP PAID</button><button type="button" class="tk" data-k="layout" aria-pressed="${!!b.layout}">LAYOUT DONE</button></div>`}
-  <div class="ft"><span class="bar" aria-hidden="true"></span><button type="button" class="ed">Attendant / note</button></div>
+  ${past?'':`<div class="ticks"><button type="button" class="tk" data-k="dp" aria-pressed="${!!b.dp}">DP PAID</button><button type="button" class="tk" data-k="layout" aria-pressed="${!!b.layout}">LAYOUT DONE</button><button type="button" class="attb ed ${b.att?'set':'none'}"><span>ATTENDANT</span><span class="nm">${b.att?esc(b.att):'+ Assign'}</span></button></div>`}
+  <div class="ft"><span class="bar" aria-hidden="true"></span><button type="button" class="ed">Add note</button></div>
 </article>`}
 
 const FULL=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
@@ -197,7 +205,7 @@ const shiftM=(k,n)=>{let[y,m]=k.split('-').map(Number);m+=n;while(m>12){m-=12;y+
 function chip(b){
   const past=bucket(b)==='done',ready=b.dp&&b.layout;
   const st=past?'done':`${b.dp?'DP ✓':'DP ✗'} · ${b.layout?'LAYOUT ✓':'LAYOUT ✗'}`;
-  return`<button type="button" class="chip${ready&&!past?' ready':''}${past?' pastc':''}" data-open="${esc(b.id)}"><b>${b.time?t12(b.time):(b.timeText?esc(b.timeText):'time?')}</b><span class="ev">${esc(b.event||'Untitled')}</span><span class="st">${st}</span></button>`;
+  return`<button type="button" class="chip${ready&&!past?' ready':''}${past?' pastc':''}" data-open="${esc(b.id)}"><b>${b.time?t12(b.time):(b.timeText?esc(b.timeText):'time?')}</b><span class="ev">${esc(b.event||'Untitled')}</span><span class="st">${st}</span>${past?'':(b.att?`<span class="at">ATT: ${esc(b.att)}</span>`:'<span class="at none">NO ATTENDANT</span>')}</button>`;
 }
 function monthList(){
   const ks=new Set([curM,...rows.map(b=>String(b.date).slice(0,7))]);if(view!=='up')ks.add(view);
@@ -241,7 +249,7 @@ function render(){
       <div class="legend"><span><i></i>Still to do</span><span><i class="k"></i>Ready (DP paid + layout done)</span><span>Tap a booking for full details</span></div>`;
     $('doneWrap').hidden=true;
     const pend=l.filter(b=>bucket(b)!=='done');
-    $('tally').innerHTML=`<div><b>${l.length}</b><span>bookings in ${MON[m-1]}</span></div><div class="${pend.filter(b=>!b.dp).length?'warn':''}"><b>${pend.filter(b=>!b.dp).length}</b><span>DP pending</span></div><div class="${pend.filter(b=>!b.layout).length?'warn':''}"><b>${pend.filter(b=>!b.layout).length}</b><span>layouts to do</span></div><div><b>${l.length-pend.length}</b><span>done</span></div>`;
+    $('tally').innerHTML=`<div><b>${l.length}</b><span>bookings in ${MON[m-1]}</span></div><div class="${pend.filter(b=>!b.dp).length?'warn':''}"><b>${pend.filter(b=>!b.dp).length}</b><span>DP pending</span></div><div class="${pend.filter(b=>!b.layout).length?'warn':''}"><b>${pend.filter(b=>!b.layout).length}</b><span>layouts to do</span></div><div class="${pend.filter(b=>!b.att).length?'warn':''}"><b>${pend.filter(b=>!b.att).length}</b><span>need attendant</span></div><div><b>${l.length-pend.length}</b><span>done</span></div>`;
     return;
   }
   $('board').className='board';$('doneWrap').hidden=false;
@@ -253,10 +261,15 @@ function render(){
   $('done').innerHTML=past.map(b=>card(b,true)).join('')||'<div class="empty">No past events yet.</div>';
   $('doneSum').textContent=`Done (${past.length})`;
   const dpP=up.filter(b=>!b.dp).length,layP=up.filter(b=>!b.layout).length,nx=up[0];
-  $('tally').innerHTML=`<div><b>${up.length}</b><span>upcoming</span></div><div class="${dpP?'warn':''}"><b>${dpP}</b><span>DP pending</span></div><div class="${layP?'warn':''}"><b>${layP}</b><span>layouts to do</span></div><div><b>${nx?esc(countdown(nx)[0]):'none'}</b><span>next event</span></div>`;
+  $('tally').innerHTML=`<div><b>${up.length}</b><span>upcoming</span></div><div class="${dpP?'warn':''}"><b>${dpP}</b><span>DP pending</span></div><div class="${layP?'warn':''}"><b>${layP}</b><span>layouts to do</span></div><div class="${up.filter(b=>!b.att).length?'warn':''}"><b>${up.filter(b=>!b.att).length}</b><span>need attendant</span></div><div><b>${nx?esc(countdown(nx)[0]):'none'}</b><span>next event</span></div>`;
 }
 
-function openForm(b){if(!b)return;editing=b;$('fmSub').textContent=b.event||'';$('f-att').value=b.att||'';$('f-note').value=b.note||'';$('fErr').textContent='';$('del').textContent='Hide from board';$('del').dataset.sure='';$('ov').classList.add('on');$('f-att').focus()}
+const team=()=>{const m=new Map();for(const r of rows)String(r.att||'').split(/\s*[,&\/]\s*|\s+and\s+/i).forEach(n=>{n=n.trim();if(n&&!m.has(n.toLowerCase()))m.set(n.toLowerCase(),n)});return[...m.values()].sort((a,c)=>a.localeCompare(c))};
+const curNames=()=>$('f-att').value.split(',').map(x=>x.trim()).filter(Boolean);
+function drawPicks(){const cur=curNames().map(x=>x.toLowerCase());$('picks').innerHTML=team().map(n=>`<button type="button" class="pick" data-n="${esc(n)}" aria-pressed="${cur.includes(n.toLowerCase())}">${esc(n)}</button>`).join('')}
+$('picks').addEventListener('click',e=>{const p=e.target.closest('.pick');if(!p)return;const n=p.dataset.n;let c=curNames();c=c.some(x=>x.toLowerCase()===n.toLowerCase())?c.filter(x=>x.toLowerCase()!==n.toLowerCase()):[...c,n];$('f-att').value=c.join(', ');drawPicks()});
+$('f-att').addEventListener('input',drawPicks);
+function openForm(b){if(!b)return;editing=b;$('fmSub').textContent=b.event||'';$('f-att').value=b.att||'';$('f-note').value=b.note||'';drawPicks();$('fErr').textContent='';$('del').textContent='Hide from board';$('del').dataset.sure='';$('ov').classList.add('on');$('f-att').focus()}
 const closeForm=()=>{$('ov').classList.remove('on');editing=null};
 
 function fail(e){if(e&&e.code==='invalid_argument'){readOnly=true;$('addBtn').hidden=true;$('status').textContent='View only. Ask Faniah for Contributor access to update bookings.'}else{$('status').textContent='Could not save just now. Try again.'}}
