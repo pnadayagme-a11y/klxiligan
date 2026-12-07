@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Zachary's Aqiqah | KLX Photos</title>
+<meta name="theme-color" content="#b9cde0">
+<link rel="preload" href="zachary-aqiqah.mp4" as="video" type="video/mp4">
+<style>
+  html,body{margin:0;height:100%;background:#b9cde0;overflow:hidden}
+  a.tap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;text-decoration:none}
+  video{height:100%;width:100%;max-width:calc(100dvh * 9 / 16);object-fit:cover;display:block;background:#b9cde0 url(zachary-aqiqah.jpg) center/cover no-repeat}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  a.tap:focus-visible video{outline:4px solid #1f4f9c;outline-offset:-4px}
+  .go{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(255,255,255,.75);font:700 18px/1.2 "Courier New",monospace;color:#1f3f75;letter-spacing:1px}
+  .go.on{display:flex}
+</style>
+</head>
+<body>
+  <a class="tap" id="tap" href="/#myphotos">
+    <video id="v" src="zachary-aqiqah.mp4" poster="zachary-aqiqah.jpg" autoplay muted loop playsinline preload="auto"></video>
+    <span class="sr">Tap to get your photos. Opens the KLX My Photos page where you type your voucher code.</span>
+  </a>
+  <div class="go" id="go">Opening My Photos…</div>
+  <script>
+  {
+    const v = document.getElementById('v');
+    const tryPlay = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+    tryPlay();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) tryPlay(); });
+    document.getElementById('tap').addEventListener('click', () => document.getElementById('go').classList.add('on'));
+    window.addEventListener('pageshow', () => document.getElementById('go').classList.remove('on'));
+  }
+  </script>
+</body>
+</html>
