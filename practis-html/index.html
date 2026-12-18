@@ -16,7 +16,7 @@
 
     <!-- BROWSER TAB ICON -->
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23000'/%3E%3Ctext x='32' y='43' font-family='monospace' font-size='24' font-weight='bold' fill='%23fff' text-anchor='middle'%3EKLX%3C/text%3E%3C/svg%3E">
-    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600&family=Space+Mono:wght@400;700&family=VT323&display=swap" rel="stylesheet">
 
     <style>
     /* ===== COLORS AND FONTS ===== */
@@ -1124,66 +1124,6 @@
         border: 1px solid var(--ink);
     }
 
-    /* ===== PROMO COUNTDOWN STRIP ===== */
-    .promo-strip {
-        background-color: var(--ink);
-        color: var(--paper);
-        text-align: center;
-        font-size: 12px;
-        letter-spacing: 1px;
-        padding: 8px 10px;
-        margin: -6px 0 18px;
-    }
-
-    .promo-strip[hidden] {
-        display: none;
-    }
-
-    .promo-strip b {
-        font-family: var(--display);
-        font-weight: 400;
-        font-size: 22px;
-        letter-spacing: 2px;
-        margin: 0 4px;
-    }
-
-    .promo-strip button {
-        background: none;
-        border: 0;
-        color: var(--paper);
-        font-family: var(--body);
-        font-size: 12px;
-        text-decoration: underline;
-        cursor: pointer;
-    }
-
-    /* ===== FLOATING BOOK BUTTON ===== */
-    .float-book {
-        position: fixed;
-        right: 18px;
-        bottom: calc(18px + env(safe-area-inset-bottom, 0px));
-        z-index: 50;
-        font-family: var(--display);
-        font-size: 24px;
-        letter-spacing: 2px;
-        text-transform: uppercase;
-        background-color: var(--ink);
-        color: var(--paper);
-        border: 2px solid var(--paper);
-        outline: 2px solid var(--ink);
-        padding: 8px 18px;
-        cursor: pointer;
-        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
-    }
-
-    .float-book[hidden] {
-        display: none;
-    }
-
-    .float-book:hover {
-        opacity: 0.85;
-    }
-
     /* ===== THEME GALLERY ===== */
     .theme-btn {
         display: block;
@@ -1350,7 +1290,6 @@
         .step { grid-template-columns: 48px 1fr; }
         .step-num { font-size: 48px; }
         .bk-two { grid-template-columns: 1fr; }
-        .float-book { font-size: 20px; padding: 6px 14px; right: 12px; }
         .gift-pkg { font-size: 36px; }
     }
 
@@ -1694,59 +1633,11 @@
     }
 
     /* =====================================================
-       BACKGROUND: a table covered in KLX prints
-       plus receipts slowly drifting down
+       BACKGROUND
        ===================================================== */
-    body {
-        background-image:
-            radial-gradient(ellipse at 50% -10%, rgba(255, 255, 255, 0.14), transparent 55%),
-            radial-gradient(ellipse at 50% 120%, rgba(0, 0, 0, 0.6), transparent 60%),
-            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520' viewBox='0 0 520 520'%3E%3Cg transform='translate%2840 50%29 rotate%28-12%29'%3E%3Cpath d='M0 0h62v110l-3.1-5l-3.1 5l-3.1-5l-3.1 5l-3.1-5l-3.1 5l-3.1-5l-3.1 5l-3.1-5l-3.1 5l-3.1-5l-3.1 5l-3.1-5l-3.1 5l-3.1-5l-3.1 5l-3.1-5l-3.1 5l-3.1-5l-3.1 5z' fill='%23fdfcf7' fill-opacity='.07'/%3E%3Cg fill='%23000' fill-opacity='.35'%3E%3Crect x='8' y='14' width='46' height='3'/%3E%3Crect x='8' y='26' width='27' height='3'/%3E%3Crect x='8' y='38' width='46' height='3'/%3E%3Crect x='8' y='50' width='46' height='3'/%3E%3Crect x='8' y='62' width='27' height='3'/%3E%3Crect x='8' y='74' width='46' height='3'/%3E%3Crect x='8' y='86' width='46' height='3'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate%28330 30%29 rotate%289%29'%3E%3Crect width='46' height='150' fill='%23fdfcf7' fill-opacity='.08'/%3E%3Cg fill='%23000' fill-opacity='.4'%3E%3Crect x='5' y='5' width='36' height='36' rx='1'/%3E%3Crect x='5' y='47' width='36' height='36' rx='1'/%3E%3Crect x='5' y='89' width='36' height='36' rx='1'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate%28200 270%29 rotate%287%29'%3E%3Cpath d='M0 0h72v128l-3.0-5l-3.0 5l-3.0-5l-3.0 5l-3.0-5l-3.0 5l-3.0-5l-3.0 5l-3.0-5l-3.0 5l-3.0-5l-3.0 5l-3.0-5l-3.0 5l-3.0-5l-3.0 5l-3.0-5l-3.0 5l-3.0-5l-3.0 5l-3.0-5l-3.0 5l-3.0-5l-3.0 5z' fill='%23fdfcf7' fill-opacity='.07'/%3E%3Cg fill='%23000' fill-opacity='.35'%3E%3Crect x='8' y='14' width='56' height='3'/%3E%3Crect x='8' y='26' width='33' height='3'/%3E%3Crect x='8' y='38' width='56' height='3'/%3E%3Crect x='8' y='50' width='56' height='3'/%3E%3Crect x='8' y='62' width='33' height='3'/%3E%3Crect x='8' y='74' width='56' height='3'/%3E%3Crect x='8' y='86' width='56' height='3'/%3E%3Crect x='8' y='98' width='33' height='3'/%3E%3Crect x='8' y='110' width='56' height='3'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate%2860 320%29 rotate%28-7%29'%3E%3Crect width='46' height='150' fill='%23fdfcf7' fill-opacity='.08'/%3E%3Cg fill='%23000' fill-opacity='.4'%3E%3Crect x='5' y='5' width='36' height='36' rx='1'/%3E%3Crect x='5' y='47' width='36' height='36' rx='1'/%3E%3Crect x='5' y='89' width='36' height='36' rx='1'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate%28400 300%29 rotate%28-18%29'%3E%3Cpath d='M0 0h54v90l-3.0-5l-3.0 5l-3.0-5l-3.0 5l-3.0-5l-3.0 5l-3.0-5l-3.0 5l-3.0-5l-3.0 5l-3.0-5l-3.0 5l-3.0-5l-3.0 5l-3.0-5l-3.0 5l-3.0-5l-3.0 5z' fill='%23fdfcf7' fill-opacity='.07'/%3E%3Cg fill='%23000' fill-opacity='.35'%3E%3Crect x='8' y='14' width='38' height='3'/%3E%3Crect x='8' y='26' width='22' height='3'/%3E%3Crect x='8' y='38' width='38' height='3'/%3E%3Crect x='8' y='50' width='38' height='3'/%3E%3Crect x='8' y='62' width='22' height='3'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate%28250 40%29 rotate%284%29'%3E%3Cpath d='M0 0h44v70l-3.142857142857143-5l-3.142857142857143 5l-3.142857142857143-5l-3.142857142857143 5l-3.142857142857143-5l-3.142857142857143 5l-3.142857142857143-5l-3.142857142857143 5l-3.142857142857143-5l-3.142857142857143 5l-3.142857142857143-5l-3.142857142857143 5l-3.142857142857143-5l-3.142857142857143 5z' fill='%23fdfcf7' fill-opacity='.07'/%3E%3Cg fill='%23000' fill-opacity='.35'%3E%3Crect x='8' y='14' width='28' height='3'/%3E%3Crect x='8' y='26' width='16' height='3'/%3E%3Crect x='8' y='38' width='28' height='3'/%3E%3Crect x='8' y='50' width='28' height='3'/%3E%3C/g%3E%3C/g%3E%3Ctext x='150' y='215' transform='rotate%28-8 150 215%29' font-family='monospace' font-size='44' font-weight='bold' letter-spacing='10' fill='%23fdfcf7' fill-opacity='.05'%3EKLX%3C/text%3E%3C/svg%3E");
-        background-size: 100% 100%, 100% 100%, 520px 520px;
-        background-attachment: fixed;
-    }
-
     .layout {
         position: relative;
         z-index: 1;
-    }
-
-    .bg-rain {
-        position: fixed;
-        inset: 0;
-        z-index: 0;
-        overflow: hidden;
-        pointer-events: none;
-    }
-
-    .bg-receipt {
-        position: absolute;
-        top: -160px;
-        padding: 10px 8px 6px;
-        background-color: var(--paper);
-        background-image: repeating-linear-gradient(180deg, transparent 0 7px, rgba(0, 0, 0, 0.55) 7px 9px);
-        background-clip: content-box;
-        opacity: 0.13;
-        animation: bg-fall linear infinite;
-    }
-
-    .bg-receipt::after {
-        content: "";
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: -6px;
-        height: 6px;
-        background: conic-gradient(from -45deg at 50% 100%, var(--paper) 90deg, transparent 0) 0 0 / 12px 6px repeat-x;
-    }
-
-    @keyframes bg-fall {
-        from { transform: translateY(0) rotate(var(--r1)); }
-        to   { transform: translateY(calc(100vh + 320px)) rotate(var(--r2)); }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .bg-rain { display: none; }
     }
 
     /* =====================================================
@@ -1935,13 +1826,801 @@
             overflow-y: auto;
         }
     }
+
+    /* =====================================================
+       FRONT PAGE (Home): cream paper, big headline, printing receipt
+       Change the orange accent with --fr-hot
+       ===================================================== */
+    body.on-home .layout {
+        display: none;
+    }
+
+    .front {
+        --fr-ink: #1b1613;
+        --fr-soft: #655d54;
+        --fr-hot: #ff4f0a;
+        --fr-cream: #ebe6da;
+        --fr-paper: #f8f5ec;
+        --fr-big: 'Anton', 'Impact', 'Arial Narrow Bold', sans-serif;
+        --fr-text: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+        position: relative;
+        color: var(--fr-ink);
+        font-family: var(--fr-text);
+    }
+
+    .front.printing { animation: none; }
+
+    /* chat button sits on the right here so it never covers the headline text */
+    body #klx-chat-btn,
+    body #klx-chat {
+        left: auto;
+        right: 18px;
+    }
+
+    .front button,
+    .front a { color: inherit; }
+
+    .front :focus-visible {
+        outline: 3px solid var(--fr-hot);
+        outline-offset: 3px;
+    }
+
+    .fr-wrap {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 0 32px;
+    }
+
+    /* ----- promo line at the very top ----- */
+    .fr-promo {
+        background-color: var(--fr-ink);
+        color: var(--fr-paper);
+        padding: 9px 16px;
+        text-align: center;
+        font-family: var(--body);
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .fr-promo[hidden] { display: none; }
+
+    .fr-promo b { font-variant-numeric: tabular-nums; }
+
+    /* ----- top bar ----- */
+    .fr-bar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background-color: var(--fr-cream);
+        border-bottom: 2px solid var(--fr-ink);
+    }
+
+    .fr-bar > .fr-wrap {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        min-height: 68px;
+    }
+
+    .fr-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-right: auto;
+        font-family: var(--fr-big);
+        font-size: 28px;
+        line-height: 1;
+    }
+
+    .fr-brand svg {
+        width: 36px;
+        height: 36px;
+        padding: 8px;
+        background-color: var(--fr-ink);
+        color: var(--fr-paper);
+    }
+
+    .fr-links {
+        display: flex;
+        gap: 26px;
+    }
+
+    .fr-links button,
+    .fr-menu-btn {
+        background: none;
+        border: 0;
+        padding: 12px 0;
+        font-family: var(--body);
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .fr-links button:hover,
+    .fr-panel button:hover {
+        text-decoration: underline;
+        text-decoration-color: var(--fr-hot);
+        text-decoration-thickness: 3px;
+        text-underline-offset: 6px;
+    }
+
+    .fr-btn {
+        border: 2px solid var(--fr-ink);
+        background-color: transparent;
+        padding: 13px 22px;
+        font-family: var(--body);
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.2;
+        white-space: nowrap;
+        transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .front .fr-btn.dark {
+        background-color: var(--fr-ink);
+        color: var(--fr-paper);
+    }
+
+    .front .fr-btn:hover {
+        background-color: var(--fr-hot);
+        color: var(--fr-ink);
+    }
+
+    /* full list of sections, opened by the Menu button */
+    .fr-panel {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 100%;
+        max-height: calc(100vh - 70px);
+        overflow-y: auto;
+        background-color: var(--fr-paper);
+        border-top: 2px solid var(--fr-ink);
+        border-bottom: 2px solid var(--fr-ink);
+    }
+
+    .fr-panel[hidden] { display: none; }
+
+    .fr-panel-list {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0 32px;
+        padding-top: 16px;
+        padding-bottom: 20px;
+    }
+
+    .fr-panel button {
+        background: none;
+        border: 0;
+        border-bottom: 1px dashed var(--fr-soft);
+        padding: 14px 0;
+        text-align: left;
+        font-family: var(--body);
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    /* ----- hero ----- */
+    .fr-hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+        gap: 64px;
+        align-items: start;
+        padding-top: 48px;
+        padding-bottom: 88px;
+    }
+
+    .fr-tag {
+        display: inline-block;
+        margin: 0 0 22px;
+        padding: 7px 14px;
+        border: 2px solid var(--fr-ink);
+        background-color: var(--fr-paper);
+        box-shadow: 4px 4px 0 var(--fr-ink);
+        font-family: var(--body);
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.4;
+    }
+
+    .front h1 {
+        margin: 0;
+        font-family: var(--fr-big);
+        font-size: clamp(68px, min(9.4vw, 16vh), 136px);
+        line-height: 1;
+        text-align: left;
+        text-shadow: none;
+    }
+
+    .front h1 span {
+        display: block;
+        white-space: nowrap;
+    }
+
+    .front h1 .fr-outline {
+        color: var(--fr-cream);
+        -webkit-text-stroke: 4px var(--fr-ink);
+        paint-order: stroke fill;
+    }
+
+    .front h1 i {
+        display: inline-block;
+        width: 0.16em;
+        height: 0.16em;
+        margin-left: 0.05em;
+        background-color: var(--fr-hot);
+    }
+
+    .fr-lead {
+        max-width: 31em;
+        margin: 22px 0 24px;
+        font-size: 18px;
+        line-height: 1.65;
+        color: var(--fr-soft);
+    }
+
+    .fr-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+
+    /* ----- receipt coming out of the printer ----- */
+    .fr-printer {
+        position: relative;
+        max-width: 400px;
+        width: 100%;
+        margin: 0 auto;
+    }
+
+    .fr-slot {
+        position: relative;
+        z-index: 2;
+        height: 38px;
+        margin: 0 -24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        background-color: var(--fr-ink);
+        box-shadow: 0 8px 14px rgba(27, 22, 19, 0.28);
+        color: #b9b0a4;
+        font-family: var(--body);
+        font-size: 12px;
+    }
+
+    .fr-receipt {
+        position: relative;
+        z-index: 1;
+        margin-top: -10px;
+        padding: 34px 26px 26px;
+        background-color: var(--fr-paper);
+        box-shadow: 0 14px 34px rgba(27, 22, 19, 0.16);
+        font-family: var(--body);
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .fr-receipt::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -8px;
+        height: 8px;
+        background: conic-gradient(from -45deg at 50% 100%, var(--fr-paper) 90deg, transparent 0) 0 0 / 16px 8px repeat-x;
+    }
+
+    .front.printing .fr-receipt {
+        animation: fr-feed 1s steps(22, end) both;
+    }
+
+    @keyframes fr-feed {
+        from { transform: translateY(-100%); clip-path: inset(100% -40px 0 -40px); }
+        to   { transform: none; clip-path: inset(0 -40px -60px -40px); }
+    }
+
+    .fr-receipt-name {
+        margin: 0;
+        text-align: center;
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .fr-receipt-place {
+        margin: 0;
+        text-align: center;
+        color: var(--fr-soft);
+    }
+
+    .fr-receipt hr {
+        margin: 14px 0;
+        border: 0;
+        border-top: 2px dashed #a79e91;
+    }
+
+    .fr-row {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+    }
+
+    .fr-row::before {
+        content: "";
+        order: 1;
+        flex: 1;
+        border-bottom: 2px dotted #a79e91;
+        transform: translateY(-3px);
+    }
+
+    .fr-row span:last-child { order: 2; }
+
+    .fr-row.strong { font-weight: 700; }
+
+    /* shows only the photo part of the print (the print is 576 x 1400) */
+    .fr-photo {
+        aspect-ratio: 536 / 490;
+        overflow: hidden;
+        border: 2px solid var(--fr-ink);
+    }
+
+    .fr-photo img {
+        display: block;
+        width: 107.46%;
+        max-width: none;
+        margin: -89.5% 0 0 -3.73%;
+        filter: contrast(1.25);
+    }
+
+    .fr-receipt .barcode {
+        width: 100%;
+        max-width: none;
+        margin: 18px 0 0;
+    }
+
+    .fr-badge {
+        position: absolute;
+        z-index: 1;
+        top: -36px;
+        left: -112px;
+        width: 132px;
+        height: 132px;
+    }
+
+    .fr-badge .fr-ring {
+        transform-origin: 60px 60px;
+        animation: fr-turn 24s linear infinite;
+    }
+
+    @keyframes fr-turn { to { transform: rotate(360deg); } }
+
+    /* ----- what KLX is ----- */
+    .fr-about {
+        background-color: var(--fr-ink);
+        color: var(--fr-paper);
+    }
+
+    .fr-about .fr-wrap {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+        gap: 64px;
+        padding-top: 80px;
+        padding-bottom: 80px;
+    }
+
+    .front h2 {
+        margin: 0;
+        font-family: var(--fr-big);
+        font-size: clamp(40px, 5.4vw, 68px);
+        line-height: 1.1;
+        text-shadow: none;
+        text-wrap: balance;
+    }
+
+    .fr-about p {
+        max-width: 34em;
+        margin: 0 0 18px;
+        font-size: 18px;
+        line-height: 1.7;
+    }
+
+    .fr-about p:last-child { margin-bottom: 0; }
+
+    /* ----- fresh prints ----- */
+    .fr-prints {
+        padding-top: 80px;
+        padding-bottom: 88px;
+    }
+
+    .fr-prints-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+        gap: 64px;
+        align-items: center;
+    }
+
+    .fr-prints-head h2 { margin-bottom: 24px; }
+
+    .gallery.fr-strips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .fr-strips img {
+        height: auto;
+        aspect-ratio: 4 / 5;
+        object-fit: cover;
+    }
+
+    .fr-stats {
+        max-width: 560px;
+        margin: 72px 0 0;
+    }
+
+    .fr-stats h2 { margin-bottom: 20px; }
+
+    /* ----- last call and footer ----- */
+    .fr-end {
+        background-color: var(--fr-hot);
+        border-top: 2px solid var(--fr-ink);
+    }
+
+    .fr-end .fr-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 28px;
+        padding-top: 56px;
+        padding-bottom: 56px;
+    }
+
+    .front .fr-end .fr-btn.dark:hover {
+        background-color: var(--fr-paper);
+    }
+
+    .fr-foot {
+        background-color: var(--fr-ink);
+        color: var(--fr-paper);
+        font-family: var(--body);
+        font-size: 13px;
+    }
+
+    /* extra space at the bottom keeps the chat button off the text */
+    .fr-foot .fr-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px 32px;
+        padding-top: 32px;
+        padding-bottom: 96px;
+    }
+
+    .fr-foot p { margin: 0; }
+
+    .fr-foot a {
+        display: inline-block;
+        padding: 4px 0;
+        margin-right: 18px;
+    }
+
+    @media (max-width: 1080px) {
+        .fr-links { display: none; }
+        .fr-hero { gap: 40px; }
+        .fr-badge { left: -90px; top: -44px; width: 112px; height: 112px; }
+    }
+
+    @media (max-width: 860px) {
+        .fr-hero {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 88px;
+            padding-top: 36px;
+        }
+        .front h1 { font-size: clamp(60px, 21.5vw, 150px); }
+        .fr-printer { width: calc(100% - 32px); }
+        .fr-slot { margin: 0 -16px; }
+        .fr-badge { left: -14px; top: -66px; }
+        .fr-about .fr-wrap {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 28px;
+            padding-top: 60px;
+            padding-bottom: 60px;
+        }
+        .fr-panel-list { grid-template-columns: 1fr 1fr; }
+        .fr-prints-row { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+    }
+
+    @media (max-width: 520px) {
+        .fr-wrap { padding-left: 20px; padding-right: 20px; }
+        .fr-bar > .fr-wrap { gap: 16px; min-height: 60px; }
+        .fr-bar .fr-btn { padding: 10px 12px; font-size: 13px; }
+        .fr-receipt { padding: 32px 18px 22px; font-size: 12px; }
+        .fr-lead, .fr-about p { font-size: 17px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .fr-badge .fr-ring,
+        .front.printing .fr-receipt { animation: none; }
+    }
+
+    /* =====================================================
+       INNER SECTIONS: same cream, ink and orange as the front page
+       ===================================================== */
+    :root {
+        --table: #ebe6da;
+        --paper: #f8f5ec;
+        --ink: #1b1613;
+        --faded: #655d54;
+        --hot: #ff4f0a;
+        --display: 'Anton', 'Impact', 'Arial Narrow Bold', sans-serif;
+    }
+
+    html { scroll-padding-top: 90px; }
+
+    body {
+        background: var(--table) radial-gradient(#cfc8b8 1.2px, transparent 1.3px) 0 0 / 20px 20px;
+    }
+
+    /* the top bar is the menu now; this list only feeds it */
+    .layout .sidebar { display: none; }
+
+    .layout {
+        display: block;
+        max-width: 928px;
+        padding: 48px 24px 96px;
+    }
+
+    .paper {
+        background-image: none;
+        filter: drop-shadow(0 14px 22px rgba(27, 22, 19, 0.16));
+    }
+
+    .print-col .main { padding-top: 44px; }
+
+    .paper.main::before { display: none; }
+
+    .printer {
+        height: 44px;
+        padding: 0 20px;
+        background: var(--ink);
+        border-radius: 6px;
+        box-shadow: 0 8px 14px rgba(27, 22, 19, 0.28);
+        color: #b9b0a4;
+        font-family: var(--body);
+        font-size: 12px;
+        letter-spacing: 0;
+        text-transform: none;
+    }
+
+    .printer-slot { display: none; }
+    .printer-status::after { content: "Ready"; }
+    .is-printing .printer-status::after { content: "Printing..."; }
+
+    .is-printing .printer-led {
+        background-color: var(--hot);
+        box-shadow: 0 0 10px var(--hot);
+    }
+
+    .rc-meta { margin-top: 0; }
+
+    .layout h1 {
+        font-size: clamp(48px, 8vw, 80px);
+        line-height: 1.1;
+        margin: 22px 0 8px;
+    }
+
+    .layout h2 {
+        font-size: 34px;
+        line-height: 1.2;
+    }
+
+    .layout h1, .layout h2, .rate-price, .pay-amount, .bk-ref, .step-num { text-shadow: none; }
+
+    .layout .small { letter-spacing: 0; font-size: 12px; }
+
+    .cal-title { font-size: 26px; line-height: 1.2; }
+
+    .cal-head button,
+    .bk-ref,
+    .faq summary::before { font-family: var(--body); font-weight: 700; }
+
+    .bk-ref { font-size: 30px; line-height: 1.3; }
+
+    .pz-btn {
+        font-family: var(--body);
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0;
+        text-transform: none;
+        padding: 12px 14px;
+        transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .bk-submit,
+    .book-btn { font-size: 15px; padding: 15px; }
+
+    .pz-btn:hover:not(:disabled) {
+        background-color: var(--hot);
+        color: var(--ink);
+    }
+
+    .cal-cell.today { outline-color: var(--hot); }
+
+    .promo {
+        background-color: var(--hot);
+        color: var(--ink);
+    }
+
+    .rate-tag {
+        background-color: var(--hot);
+        color: var(--ink);
+        font-weight: 700;
+        letter-spacing: 0;
+    }
+
+    .layout a { color: var(--ink); }
+
+    .cal-cell.picked,
+    .swatch.picked {
+        background: var(--hot);
+        color: var(--ink);
+    }
+
+    button.cal-cell:hover:not(.picked),
+    .bk-opt:has(input:checked) { background-color: var(--table); }
+
+    .bk input { accent-color: var(--hot); }
+
+    .rv-stars button.on { color: var(--hot); }
+
+    .tb-idle .small { font-family: var(--body); }
+
+    /* the section you are on, in the top bar */
+    .fr-links [aria-current],
+    .fr-panel [aria-current] {
+        text-decoration: underline;
+        text-decoration-color: var(--hot);
+        text-decoration-thickness: 3px;
+        text-underline-offset: 6px;
+    }
+
+    .front .fr-brand {
+        background: none;
+        border: 0;
+        padding: 0;
+    }
+
+    /* top bar and footer sit outside the sections, so they show everywhere */
+    .fr-shell { display: contents; }
+
+    @media (max-width: 760px) {
+        .layout { padding: 28px 14px 64px; }
+        .print-col .main { padding: 36px 18px 40px; }
+        .layout h2 { font-size: 30px; }
+    }
     </style>
 </head>
 
-<body>
+<body class="on-home">
 
 <div class="flash" id="flash" aria-hidden="true"></div>
-<div class="bg-rain" id="bgRain" aria-hidden="true"></div>
+
+<!-- ===== TOP BAR (every page) ===== -->
+<div class="front fr-shell">
+    <!-- PROMO COUNTDOWN (edit the end date in the script: search PROMO_END) -->
+    <div class="fr-promo" id="promoStrip" hidden><span id="promoName"></span> ends in <b id="promoTime"></b></div>
+
+    <header class="fr-bar">
+        <div class="fr-wrap">
+            <button type="button" class="fr-brand" data-go="home" aria-label="KLX home">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6z"/></svg>
+                KLX
+            </button>
+            <nav class="fr-links" aria-label="Quick links">
+                <button type="button" data-go="booth">Try our booth</button>
+                <button type="button" data-go="rates">Rates</button>
+                <button type="button" data-go="photos">Photos</button>
+                <button type="button" data-go="faq">FAQ</button>
+                <button type="button" data-go="myphotos">My photos</button>
+            </nav>
+            <button type="button" class="fr-menu-btn" id="frMenuBtn" aria-expanded="false" aria-controls="frPanel">Menu <span aria-hidden="true">&#9662;</span></button>
+            <button type="button" class="fr-btn dark" onclick="goToBooking()">Book now</button>
+        </div>
+        <!-- filled by the script with every section from the main menu -->
+        <nav class="fr-panel" id="frPanel" aria-label="All sections" hidden><div class="fr-wrap fr-panel-list" id="frPanelList"></div></nav>
+    </header>
+</div>
+
+<!-- ===== FRONT PAGE (HOME) ===== -->
+<div id="home" class="page show front">
+
+    <main>
+        <section class="fr-wrap fr-hero">
+            <div>
+                <p class="fr-tag">Receipt photobooth in Iligan City</p>
+                <h1><span>Your face,</span> <span class="fr-outline">on a</span> <span>receipt<i aria-hidden="true"></i></span></h1>
+                <p class="fr-lead">Step in, strike a pose, and take home your photos printed like a receipt. For birthdays, weddings, debuts, and simple hangouts with your barkada.</p>
+                <div class="fr-actions">
+                    <button type="button" class="fr-btn dark" onclick="goToBooking()">Book your date</button>
+                    <button type="button" class="fr-btn" data-go="rates">See our rates</button>
+                </div>
+            </div>
+
+            <div class="fr-printer">
+                <svg class="fr-badge" viewBox="0 0 120 120" aria-hidden="true">
+                    <circle cx="60" cy="60" r="60" fill="#ff4f0a"/>
+                    <defs><path id="frRing" d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1-90 0"/></defs>
+                    <g class="fr-ring">
+                        <text font-family="'Space Mono', monospace" font-size="11.5" font-weight="700" fill="#1b1613"><textPath href="#frRing" textLength="276">RECEIPT PHOTOBOOTH ★ ILIGAN CITY ★ </textPath></text>
+                    </g>
+                    <circle cx="60" cy="60" r="35" fill="none" stroke="#1b1613" stroke-width="1.5" stroke-dasharray="3 3"/>
+                    <text x="60" y="71" text-anchor="middle" transform="rotate(-12 60 60)" font-family="Anton, Impact, sans-serif" font-size="30" fill="#f8f5ec">KLX</text>
+                </svg>
+                <div class="fr-slot" aria-hidden="true">Printing your moment</div>
+                <div class="fr-receipt">
+                    <p class="fr-receipt-name">KLX RECEIPT PHOTOBOOTH</p>
+                    <p class="fr-receipt-place">Iligan City</p>
+                    <hr>
+                    <div class="fr-row"><span>DATE</span><span id="frDate"></span></div>
+                    <div class="fr-row"><span>CASHIER</span><span>YOU</span></div>
+                    <hr>
+                    <div class="fr-row"><span>1x UNLIMITED SESSIONS</span><span>YES</span></div>
+                    <div class="fr-row"><span>1x PROPS &amp; STICKERS</span><span>FREE</span></div>
+                    <div class="fr-row"><span>1x GOOD VIBES</span><span>FREE</span></div>
+                    <div class="fr-row strong"><span>1x CORE MEMORY</span><span>PRICELESS</span></div>
+                    <hr>
+                    <!-- EDIT: the photo on the front page receipt -->
+                    <div class="fr-photo"><img src="photos/sample black and white.jpg" alt="KLX print of a person wearing pixel sunglasses"></div>
+                    <hr>
+                    <div class="fr-row strong"><span>TOTAL</span><span>SMILES</span></div>
+                    <div class="fr-row"><span>CHANGE</span><span>NONE</span></div>
+                    <div class="barcode" aria-hidden="true"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="fr-about">
+            <div class="fr-wrap">
+                <h2>KLX, read as &ldquo;clicks&rdquo;</h2>
+                <div>
+                    <p>We're a receipt photo booth based in Iligan City, and we believe every moment is worth keeping.</p>
+                    <p>From birthdays and weddings to simple hangouts with your barkada, we print your photos like a receipt so you can take a little piece of the day home with you.</p>
+                    <p>Because at KLX, it's not just a photo. It's a memory you can hold.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="fr-wrap fr-prints">
+            <div class="fr-prints-row">
+            <div class="fr-prints-head">
+                <h2>Fresh prints</h2>
+                <button type="button" class="fr-btn" data-go="photos">See more prints</button>
+            </div>
+            <div class="gallery fr-strips">
+                <figure>
+                    <img src="photos/sample colored.jpg" loading="lazy" alt="KLX sample print in color">
+                    <figcaption>ITEM 01 / COLORED</figcaption>
+                </figure>
+                <figure>
+                    <img src="photos/sample black and white.jpg" loading="lazy" alt="KLX sample print in black and white">
+                    <figcaption>ITEM 02 / B&amp;W</figcaption>
+                </figure>
+            </div>
+            </div>
+
+            <!-- KLX SO FAR (edit the numbers in the script: search STATS) -->
+            <div class="fr-stats" id="statsWrap" hidden>
+                <h2>KLX so far</h2>
+                <div id="statsLines"></div>
+            </div>
+        </section>
+
+        <section class="fr-end">
+            <div class="fr-wrap">
+                <h2>Try the booth on your phone</h2>
+                <button type="button" class="fr-btn dark" data-go="booth">Open the booth</button>
+            </div>
+        </section>
+    </main>
+
+</div>
 
 <div class="layout">
 
@@ -1985,60 +2664,12 @@
     </div>
     <main class="main paper">
 
-        <img src="KLX BUSINESS CARD.jpg" alt="KLX Receipt Photobooth logo" class="logo">
         <div class="rc-meta" aria-hidden="true">
             <span>DATE <b id="rcDate"></b></span>
             <span>TIME <b id="rcTime"></b></span>
             <span>ORDER <b id="rcNo">KLX-01</b></span>
         </div>
         <hr class="dash">
-
-        <!-- PROMO COUNTDOWN (edit the end date in the script: search PROMO_END) -->
-        <div class="promo-strip" id="promoStrip" hidden>
-            <span id="promoName">PROMO</span> ENDS IN <b id="promoTime"></b>
-            <button type="button" onclick="goToBooking()">Book now</button>
-        </div>
-
-        <!-- HOME -->
-        <section id="home" class="page show">
-            <div class="content">
-                <h1>Welcome to KLX<sub style="font-size: 22px;">(clicks)</sub></h1>
-                <p>Welcome to <b>KLX</b>, read as "<b><i>clicks</i></b>." We're a receipt photo booth based in Iligan City, and we believe every moment is worth keeping.</p>
-                <p>From birthdays and weddings to simple hangouts with your barkada, we print your photos like a receipt so you can take a little piece of the day home with you.</p>
-                <p>Because at KLX, it's not just a photo. It's a memory you can hold.</p>
-            </div>
-
-            <hr class="dash">
-
-            <div class="home-lines">
-                <div class="line"><span>GOOD VIBES</span><span class="leader"></span><span>x1</span></div>
-                <div class="line"><span>MEMORIES</span><span class="leader"></span><span>UNLIMITED</span></div>
-                <div class="line total"><span>TOTAL</span><span class="leader"></span><span>SMILES</span></div>
-            </div>
-
-            <hr class="dash">
-            <h2 class="center">Fresh Prints</h2>
-            <p class="small center">STRAIGHT OUT OF THE BOOTH</p>
-            <div class="gallery home-strips">
-                <figure>
-                    <img src="photos/sample colored.jpg" alt="KLX sample print in color">
-                    <figcaption>ITEM 01 / COLORED</figcaption>
-                </figure>
-                <figure>
-                    <img src="photos/sample black and white.jpg" alt="KLX sample print in black and white">
-                    <figcaption>ITEM 02 / B&amp;W</figcaption>
-                </figure>
-            </div>
-            <button type="button" class="pz-btn dark bk-submit" onclick="showPage('photos', document.getElementById('navPhotos'))">See more prints</button>
-            <button type="button" class="pz-btn bk-submit" onclick="showPage('booth', document.getElementById('navBooth'))">Try our booth on your phone</button>
-
-            <!-- KLX SO FAR (edit the numbers in the script: search STATS) -->
-            <div id="statsWrap" hidden>
-                <hr class="dash">
-                <h2 class="center">KLX So Far</h2>
-                <div class="home-lines" id="statsLines"></div>
-            </div>
-        </section>
 
         <!-- PHOTOS -->
         <section id="photos" class="page">
@@ -2937,8 +3568,16 @@
 
 </div>
 
-<!-- FLOATING BOOK BUTTON (shows on every page except Book Now) -->
-<button type="button" class="float-book" id="floatBook" onclick="goToBooking()">Book now</button>
+<!-- ===== FOOTER (every page) ===== -->
+<div class="front fr-shell">
+    <footer class="fr-foot">
+        <div class="fr-wrap">
+            <p>KLX Receipt Photobooth, Iligan City</p>
+            <p><a href="tel:09472257991">0947 225 7991</a><a href="tel:09351265931">0935 126 5931</a></p>
+            <p><a href="https://www.facebook.com/KLXreceiptPhotobooth" target="_blank" rel="noopener">Facebook</a><a href="https://www.instagram.com/klxiligan/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@klxiligan" target="_blank" rel="noopener">TikTok</a></p>
+        </div>
+    </footer>
+</div>
 
 <script>
     // ===== RECEIPT PRINTER EFFECTS (flash, print-out, receipt header) =====
@@ -2980,6 +3619,7 @@
             page.classList.remove('show');
         });
         document.getElementById(pageId).classList.add('show');
+        document.body.classList.toggle('on-home', pageId === 'home');
         klxPrint(document.getElementById(pageId), true);
         klxMeta(button);
 
@@ -3008,7 +3648,11 @@
             v.pause();
         });
 
-        document.getElementById('floatBook').hidden = (pageId === 'availability');
+        // underline the current section in the top bar
+        document.querySelectorAll('.fr-links [data-go], .fr-panel [data-go]').forEach(function (b) {
+            if (b.dataset.go === pageId) b.setAttribute('aria-current', 'page');
+            else b.removeAttribute('aria-current');
+        });
 
         window.scrollTo(0, 0);
 
@@ -3751,7 +4395,7 @@
         var h = Math.floor(left / 3600000) % 24;
         var m = Math.floor(left / 60000) % 60;
         var sec = Math.floor(left / 1000) % 60;
-        document.getElementById("promoName").textContent = PROMO_NAME.toUpperCase();
+        document.getElementById("promoName").textContent = PROMO_NAME;
         document.getElementById("promoTime").textContent = (d ? d + "D " : "") + pad(h) + "H " + pad(m) + "M " + pad(sec) + "S";
         strip.hidden = false;
     }
@@ -5225,6 +5869,46 @@
         });
     })();
 
+    // ===== FRONT PAGE MENU =====
+    // The front page buttons open the same sections as the main menu.
+    (function () {
+        var btn = document.getElementById("frMenuBtn");
+        var panel = document.getElementById("frPanel");
+
+        function toggle(open) {
+            panel.hidden = !open;
+            btn.setAttribute("aria-expanded", open ? "true" : "false");
+        }
+
+        document.querySelectorAll(".menu-list button").forEach(function (b) {
+            if (b.hidden) return;
+            var item = document.createElement("button");
+            item.type = "button";
+            item.dataset.go = b.getAttribute("onclick").split("'")[1];
+            item.textContent = b.querySelector(".label").textContent;
+            item.onclick = function () { toggle(false); b.click(); };
+            document.getElementById("frPanelList").appendChild(item);
+        });
+
+        document.querySelectorAll(".front [data-go]").forEach(function (b) {
+            b.onclick = function () {
+                toggle(false);
+                document.querySelector(".menu-list button[onclick*=\"'" + b.dataset.go + "'\"]").click();
+            };
+        });
+
+        btn.onclick = function () { toggle(panel.hidden); };
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape" && !panel.hidden) { toggle(false); btn.focus(); }
+        });
+        document.addEventListener("click", function (e) {
+            if (!panel.hidden && !e.target.closest(".fr-bar")) toggle(false);
+        });
+
+        document.getElementById("frDate").textContent = new Date()
+            .toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }).toUpperCase();
+    })();
+
     // print the Home page when the site opens
     klxMeta(document.querySelector(".sidebar button.active"));
     setInterval(function () { klxMeta(); }, 30000);
@@ -5257,26 +5941,6 @@
         m.addEventListener("animationend", function () { m.remove(); });
     });
 
-    // receipts slowly drifting down the background
-    (function () {
-        if (klxReduce) return;
-        var box = document.getElementById("bgRain");
-        var count = window.innerWidth < 760 ? 4 : 8;
-        for (var i = 0; i < count; i++) {
-            var r = document.createElement("div");
-            r.className = "bg-receipt";
-            var w = 34 + Math.round(Math.random() * 30);
-            r.style.width = w + "px";
-            r.style.height = Math.round(w * (1.6 + Math.random() * 0.8)) + "px";
-            r.style.left = (i / count * 100 + Math.random() * (100 / count)) + "%";
-            r.style.setProperty("--r1", (Math.random() * 60 - 30) + "deg");
-            r.style.setProperty("--r2", (Math.random() * 300 - 150) + "deg");
-            var dur = 22 + Math.random() * 18;
-            r.style.animationDuration = dur + "s";
-            r.style.animationDelay = (-Math.random() * dur) + "s";
-            box.appendChild(r);
-        }
-    })();
 </script>
 
 <!-- KLX AI CHAT ASSISTANT -->
