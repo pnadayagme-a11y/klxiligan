@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Roxie's 20th & Dodong's 60th | KLX Receipt Photobooth</title>
+    <meta name="description" content="Tap to get your soft copy photos from Roxie's 20th and Dodong's 60th birthday celebration.">
+    <meta property="og:title" content="Roxie's 20th & Dodong's 60th | KLX Photos">
+    <meta property="og:description" content="Tap to get your soft copy photos.">
+    <meta property="og:image" content="videos/roxie-dodong.jpg">
+    <meta name="theme-color" content="#8e1b2b">
+    <style>
+        html, body {
+            margin: 0;
+            height: 100%;
+            background: #8e1b2b;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* blurred copy fills the sides on wide screens */
+        .bg {
+            position: fixed;
+            inset: -40px;
+            background: url("videos/roxie-dodong.jpg") center / cover no-repeat;
+            filter: blur(28px) brightness(0.7);
+        }
+        a.tap {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        video {
+            height: 100%;
+            width: 100%;
+            max-width: calc(100vh * 9 / 16);
+            object-fit: cover;
+            display: block;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.35);
+        }
+        .hint {
+            position: fixed;
+            left: 50%;
+            bottom: calc(18px + env(safe-area-inset-bottom));
+            transform: translateX(-50%);
+            font: 700 14px/1 "Courier New", monospace;
+            letter-spacing: 0.08em;
+            color: #8e1b2b;
+            background: #fbf6ee;
+            padding: 10px 16px;
+            border-radius: 999px;
+            white-space: nowrap;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+            animation: pulse 1.6s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @keyframes pulse {
+            50% { transform: translateX(-50%) scale(1.06); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .hint { animation: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg" aria-hidden="true"></div>
+
+    <!-- tap anywhere: opens My Photos with the voucher already typed in -->
+    <a class="tap" id="tap" href="index.html?voucher=KLX-ROXY%26DODONGBIRTHDAY-12.19.26#myphotos" aria-label="Tap to get your soft copy photos">
+        <video src="videos/roxie-dodong.mp4" poster="videos/roxie-dodong.jpg" autoplay muted loop playsinline webkit-playsinline preload="auto"></video>
+    </a>
+
+    <div class="hint">TAP TO GET YOUR PHOTOS</div>
+
+    <script>
+        // some phones pause muted videos until the page is touched; nudge it to play
+        var v = document.querySelector("video");
+        var p = v.play();
+        if (p && p.catch) p.catch(function () {});
+    </script>
+</body>
+</html>
