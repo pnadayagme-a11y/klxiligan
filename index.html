@@ -4841,17 +4841,7 @@
         if (!btn) return;
         showPage(id, btn, "none");
         if (id === "myphotos") {
-            // ?voucher=CODE#myphotos (from an event front page) types the code in and opens the photos
-            var pre = new URLSearchParams(location.search).get("voucher");
-            var box = document.getElementById("vcCode");
-            if (pre) {
-                box.value = pre.trim().toUpperCase();
-                setTimeout(function () {
-                    document.getElementById("vcForm").dispatchEvent(new Event("submit", { cancelable: true }));
-                }, 900);
-            } else {
-                setTimeout(function () { box.focus({ preventScroll: true }); }, 500);
-            }
+            setTimeout(function () { document.getElementById("vcCode").focus({ preventScroll: true }); }, 500);
         }
     })();
 
