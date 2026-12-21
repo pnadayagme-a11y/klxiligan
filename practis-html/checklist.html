@@ -36,6 +36,12 @@ li .qty input{display:block;width:64px;height:44px;text-align:center;font-weight
 #left{margin:8px 0 0;font-weight:700}
 .act{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
 .dark{background:var(--ink);color:#fff}
+#save{grid-column:1/-1}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:12px 0;font-weight:700;overflow-wrap:anywhere}
+details p{margin:0 0 6px;font-size:14px;overflow-wrap:anywhere}
+details button{margin:6px 0 14px;font-size:14px}
+#none{font-size:14px;margin:8px 0 0}
 .bar{height:46px;margin-top:26px;background:repeating-linear-gradient(90deg,#111 0 3px,#fff 3px 5px,#111 5px 6px,#fff 6px 10px,#111 10px 14px,#fff 14px 16px)}
 .foot{text-align:center;font-size:13px;margin:10px 0 0}
 #toast{position:fixed;z-index:2;left:16px;right:16px;bottom:16px;max-width:460px;margin:auto;background:#fff;border:2px solid #111;box-shadow:0 0 0 2px #fff;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -62,7 +68,11 @@ li .qty input{display:block;width:64px;height:44px;text-align:center;font-weight
 <div class="dash"></div>
 <div class="row"><h2>Total packed</h2><div id="count"></div></div>
 <p id="left" aria-live="polite"></p>
-<div class="act"><button id="copy" class="dark">Copy list</button><button id="reset">New event</button></div>
+<div class="act"><button id="save" class="dark">Save event</button><button id="copy">Copy list</button><button id="reset">New event</button></div>
+<div class="dash"></div>
+<h2>Saved events</h2>
+<p id="none">No saved events yet. Fill in the event name, then tap Save event.</p>
+<div id="log"></div>
 <div class="bar" aria-hidden="true"></div>
 <p class="foot">The only bill you'll want to keep</p>
 </main>
@@ -76,7 +86,8 @@ const items=[
   {n:'Keepsake (brown envelopes)',d:false,q:'',u:'Used'},
   {n:'Extra thermal paper roll',d:false,q:'',u:'Qty'}
 ];
-let s={items,event:'',date:'',by:''},prev=null,timer;
+let s={items,event:'',date:'',by:''},undo=null,timer;
+const LOG='klx-pack-log-1';let log=[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
 const total=()=>{
   const left=s.items.filter(i=>!i.d);
@@ -84,7 +95,7 @@ const total=()=>{
   $('left').textContent=!s.items.length?'No items yet.':left.length>5?left.length+' items left to pack':left.length?'Kulang: '+left.map(i=>i.n).join(', '):'Complete! Ready to go.';
   save();
 };
-const keep=()=>prev=JSON.stringify(s);
+const keep=()=>{const p=JSON.stringify(s);undo=()=>{s=JSON.parse(p);draw()}};
 const toast=(m,u)=>{$('msg').textContent=m;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,6000)};
 const draw=()=>{
   $('list').replaceChildren(...s.items.map((it,i)=>{
@@ -105,13 +116,36 @@ const draw=()=>{
 };
 F.forEach(f=>$(f).oninput=()=>{s[f]=$(f).value;save()});
 $('add').onsubmit=e=>{e.preventDefault();const n=$('new').value.trim();if(!n)return;s.items.push({n,d:false});$('new').value='';draw()};
-$('undo').onclick=()=>{if(prev){s=JSON.parse(prev);prev=null;draw()}$('toast').hidden=true};
+$('undo').onclick=()=>{undo?.();undo=null;$('toast').hidden=true};
+// Saved events: kept in this browser, newest first.
+const store=l=>{try{localStorage.setItem(LOG,JSON.stringify(l));log=l;drawLog();return true}catch(e){return false}};
+const drawLog=()=>{
+  $('none').hidden=log.length>0;
+  $('log').replaceChildren(...log.map(e=>{
+    const d=document.createElement('details'),h=document.createElement('summary'),b=document.createElement('button');
+    const miss=e.items.filter(i=>!i.d).map(i=>i.n);
+    h.textContent=e.event+' ('+(e.items.length-miss.length)+'/'+e.items.length+')';d.append(h);
+    [['Date',e.date],['Checked by',e.by||'-'],['Kulang',miss.join(', ')||'None'],...e.items.filter(i=>'q' in i).map(i=>[i.n+' - '+i.u,i.q||'0'])]
+      .forEach(([k,v])=>{const p=document.createElement('p');p.textContent=k+': '+v;d.append(p)});
+    b.type='button';b.textContent='Delete';
+    b.onclick=()=>{const old=log;if(store(log.filter(x=>x!==e))){undo=()=>store(old);toast('Deleted '+e.event,true)}};
+    d.append(b);return d}));
+};
+$('save').onclick=()=>{
+  const name=s.event.trim();
+  if(!name){toast('Type the event name first.');$('event').focus();return}
+  if(!s.date){const n=new Date();s.date=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');$('date').value=s.date;save()}
+  const e=JSON.parse(JSON.stringify({...s,event:name}));
+  // Saving the same event and date again updates it.
+  toast(store([e,...log.filter(x=>!(x.event===name&&x.date===s.date))])?'Saved '+name:'Not saved. This browser is blocking storage.');
+};
 $('reset').onclick=()=>{keep();s.items.forEach(i=>{i.d=false;if('q' in i)i.q=''});F.forEach(f=>s[f]='');draw();toast('All cleared',true)};
 $('copy').onclick=async()=>{
   const t=['KLX PACKING CHECKLIST',s.event&&'Event: '+s.event,s.date&&'Date: '+s.date,s.by&&'Checked by: '+s.by,'','GAISANO BAG',...s.items.map(i=>(i.d?'✅ ':'❌ ')+i.n+(i.q?' - '+i.u+': '+i.q:'')),'',$('count').textContent+' packed'].filter(v=>v===''||v).join('\n');
   try{await navigator.clipboard.writeText(t);toast('Copied. Paste it in your group chat.')}catch(e){toast('Copy was blocked on this phone.')}
 };
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.items)s=o}catch(e){}
-draw();
+try{const l=JSON.parse(localStorage.getItem(LOG));if(Array.isArray(l))log=l}catch(e){}
+draw();drawLog();
 }
 </script></body></html>
