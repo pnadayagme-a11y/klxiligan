@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>KLX Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=Space+Mono:wght@400;700&display=swap">
+<style>
+/* KLX admin: online bookings, payment screenshots, confirm or decline.
+   Same look as the booking board: paper, ink, one red stamp; VT323 + Space Mono. */
+:root{color-scheme:light dark;--bg:light-dark(#ecebe6,#141414);--ink:light-dark(#111,#f2f1ec);--card:light-dark(#fffefa,#1d1d1d);--mut:light-dark(#5d5d58,#a9a8a2);--red:#d6261f;--ok:#1f7a3a;--line:light-dark(#cfcdc5,#333)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Space Mono",ui-monospace,monospace;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+a{color:inherit}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
+.hd{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
+.hd h1{font:400 clamp(40px,6vw,56px)/1 VT323,monospace;margin:0}
+.hd p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:2px solid var(--ink);background:transparent;border-radius:6px;padding:0 14px;min-height:42px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.red{border-color:var(--red);color:var(--red)}
+.btn.go{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn:disabled{opacity:.5;cursor:wait}
+.btn:focus-visible,.tab:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tally{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:16px}
+.tally div{background:var(--bg);padding:10px 14px}
+.tally b{display:block;font:400 36px/1 VT323,monospace}
+.tally span{font-size:13px;color:var(--mut)}
+.tally .warn b{color:var(--red)}
+@media(max-width:640px){.tally{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#status{color:var(--mut);font-size:13px;margin:8px 0 0}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.tab{border:2px solid var(--ink);background:transparent;border-radius:999px;padding:6px 16px;font-weight:700;cursor:pointer}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tab .n{opacity:.7;font-weight:400;margin-left:4px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:12px}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.card.new{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.card h3{font:400 28px/1 VT323,monospace;margin:0}
+.card .ref{font-size:12px;color:var(--mut)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:11px;font-weight:700;letter-spacing:.5px;padding:2px 8px;border-radius:999px;border:1.5px solid currentColor}
+.tag.red{color:var(--red)}.tag.ok{color:var(--ok)}.tag.mut{color:var(--mut)}
+.tag.fill{background:var(--red);border-color:var(--red);color:#fff}
+dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0;font-size:13px}
+dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
+.clash{border:2px solid var(--red);color:var(--red);border-radius:6px;padding:6px 10px;font-size:13px}
+.sure{border:2px dashed var(--ink);border-radius:6px;padding:10px;font-size:13px;display:flex;flex-direction:column;gap:8px}
+.card .acts .btn{min-height:38px;font-size:13px}
+.empty{color:var(--mut);padding:30px 0}
+.ov{position:fixed;inset:0;background:rgb(0 0 0/.75);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.ov.on{display:flex}
+.box{background:var(--card);color:var(--ink);border-radius:10px;padding:20px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:10px}
+.box h2{font:400 34px/1 VT323,monospace;margin:0}
+.box input{border:2px solid var(--ink);background:transparent;border-radius:6px;padding:10px 12px;font-size:20px;letter-spacing:4px}
+.err{color:var(--red);font-size:13px;min-height:1.2em;margin:0}
+#pv .box{max-width:min(720px,100%);max-height:94vh;overflow:auto}
+#pv img{max-width:100%;border-radius:6px;background:#fff}
+</style>
+</head>
+<body>
+<header class="band hd">
+  <div><h1>KLX ADMIN</h1><p>Online bookings from klxphotobooth.space. Checks for new ones every minute.</p></div>
+  <div class="acts">
+    <button class="btn" id="alerts" type="button">🔔 Turn on alerts</button>
+    <button class="btn" id="refresh" type="button">↻ Refresh</button>
+    <a class="btn" href="bookings.html">Booking board</a>
+    <button class="btn" id="lock" type="button">Lock</button>
+  </div>
+</header>
+<main class="band" style="padding-top:0">
+  <div class="tally" id="tally"></div>
+  <p id="status" aria-live="polite"></p>
+  <div class="tabs" id="tabs" role="group" aria-label="Show"></div>
+  <div class="list" id="list"></div>
+</main>
+
+<div class="ov" id="pinOv" role="dialog" aria-modal="true" aria-labelledby="pinT">
+  <form class="box" id="pinFm">
+    <h2 id="pinT">ADMIN PIN</h2>
+    <p style="margin:0;font-size:14px">For KLX admins only. Too many wrong tries locks this page for 15 minutes.</p>
+    <input id="pinIn" type="password" inputmode="numeric" autocomplete="off" aria-label="Admin PIN" required>
+    <p class="err" id="pinMsg"></p>
+    <button class="btn pri" type="submit">Open</button>
+  </form>
+</div>
+
+<div class="ov" id="pv" role="dialog" aria-modal="true" aria-labelledby="pvT">
+  <div class="box">
+    <h2 id="pvT">PAYMENT SCREENSHOT</h2>
+    <p style="margin:0;font-size:13px">Check your GCash or bank that the downpayment really arrived before you confirm.</p>
+    <div id="pvBody">Loading…</div>
+    <div class="acts"><a class="btn" id="pvDrive" target="_blank" rel="noopener" hidden>Open in Google Drive</a><button class="btn pri" id="pvClose" type="button">Close</button></div>
+  </div>
+</div>
+
+<script>
+const API='https://script.google.com/macros/s/AKfycbxA-Ke9iaJLxy9z9Xn1FgVQd0tZ_ao8mNQwOSRA1rkVgi4mqTMyAF8YYi41ByYPgpmaTw/exec';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let pin='';try{pin=sessionStorage.getItem('klxAdmPin')||''}catch(e){}
+let rows=[],view='pending',sure={},busy=false,firstLoad=true;
+let seen={};try{seen=JSON.parse(store.get('klxAdmSeen')||'{}')}catch(e){}
+
+async function api(body){
+  const r=await fetch(API,{method:'POST',body:JSON.stringify({action:'admin',pin,...body})});
+  const j=await r.json();
+  if(!j.ok&&(j.error==='pin'||j.error==='locked')){
+    pin='';try{sessionStorage.removeItem('klxAdmPin')}catch(e){}
+    askPin(j.error==='locked'?`Too many wrong tries. Try again in ${j.minutes} minute${j.minutes===1?'':'s'}.`:`Wrong PIN. ${j.left} ${j.left===1?'try':'tries'} left before a 15 minute lock.`);
+    throw new Error('pin');
+  }
+  return j;
+}
+function askPin(msg){$('pinMsg').textContent=msg||'';$('pinOv').classList.add('on');$('pinIn').value='';setTimeout(()=>$('pinIn').focus(),50)}
+$('pinFm').addEventListener('submit',e=>{e.preventDefault();pin=$('pinIn').value.trim();if(!pin)return;try{sessionStorage.setItem('klxAdmPin',pin)}catch(err){}$('pinOv').classList.remove('on');load()});
+$('lock').onclick=()=>{pin='';try{sessionStorage.removeItem('klxAdmPin')}catch(e){}rows=[];render();askPin('')};
+
+async function load(){
+  if(!pin)return askPin();if(busy)return;busy=true;
+  $('status').textContent='Checking for bookings…';
+  try{
+    const j=await api({op:'list'});
+    if(!j.ok)throw new Error(j.error||'error');
+    rows=j.bookings||[];notifyNew();render();
+    $('status').textContent='Updated '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'. Checks again every minute.';
+  }catch(e){if(e.message!=='pin')$('status').textContent='Could not reach the booking script. Tap Refresh to try again.'}
+  busy=false;
+}
+
+/* what changed since this device last looked: new bookings and new payment screenshots */
+const key=b=>b.ref;
+function isNew(b){const s=seen[key(b)];return b.status==='Pending'&&(!s||(b.proof&&!s.proof))}
+function notifyNew(){
+  const fresh=rows.filter(isNew);
+  document.title=(fresh.length?`(${fresh.length}) `:'')+'KLX Admin';
+  if(!fresh.length||firstLoad){firstLoad=false;return}
+  const b=fresh[0],msg=fresh.length>1?`${fresh.length} new updates`:(seen[key(b)]?`Payment sent: ${b.name} (${b.date})`:`New booking: ${b.name} (${b.date})`);
+  beep();
+  try{if('Notification'in window&&Notification.permission==='granted')new Notification('KLX Admin',{body:msg,tag:'klx-admin'})}catch(e){}
+}
+function markSeen(b){seen[key(b)]={proof:b.proof};store.set('klxAdmSeen',JSON.stringify(seen))}
+function beep(){try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.25)}catch(e){}}
+function drawAlerts(){
+  const b=$('alerts');
+  if(!('Notification'in window)){b.hidden=true;return}
+  b.textContent=Notification.permission==='granted'?'🔔 Alerts on':'🔔 Turn on alerts';
+  b.disabled=Notification.permission==='granted';
+}
+$('alerts').onclick=async()=>{try{await Notification.requestPermission()}catch(e){}drawAlerts()};
+
+const groups={pending:b=>b.status==='Pending',confirmed:b=>b.status==='Confirmed',declined:b=>b.status==='Declined',all:()=>true};
+function render(){
+  const P=rows.filter(groups.pending),paid=P.filter(b=>b.proof),fresh=rows.filter(isNew);
+  $('tally').innerHTML=`<div class="${P.length?'warn':''}"><b>${P.length}</b><span>waiting for you</span></div><div class="${paid.length?'warn':''}"><b>${paid.length}</b><span>payment sent, check it</span></div><div><b>${rows.filter(groups.confirmed).length}</b><span>confirmed</span></div><div><b>${fresh.length}</b><span>new since you last looked</span></div>`;
+  const T=[['pending','Waiting'],['confirmed','Confirmed'],['declined','Declined'],['all','All']];
+  $('tabs').innerHTML=T.map(([v,l])=>`<button class="tab" type="button" data-v="${v}" aria-pressed="${view===v}">${l}<span class="n">${rows.filter(groups[v]).length}</span></button>`).join('');
+  let list=rows.filter(groups[view]);
+  if(view==='pending')list.sort((a,b)=>(b.proof-a.proof)||a.dateKey.localeCompare(b.dateKey));
+  $('list').innerHTML=list.length?list.map(card).join(''):`<p class="empty">${view==='pending'?'Nothing waiting. New website bookings show up here.':'No bookings here yet.'}</p>`;
+}
+function card(b){
+  const pend=b.status==='Pending',s=sure[b.ref];
+  const tags=[isNew(b)?'<span class="tag fill">NEW</span>':'',
+    pend?(b.proof?'<span class="tag ok">PAYMENT SENT</span>':'<span class="tag mut">NO PAYMENT YET</span>'):'',
+    b.status==='Confirmed'?'<span class="tag ok">CONFIRMED</span>':'',b.status==='Declined'?'<span class="tag red">DECLINED</span>':'',
+    b.outside==='Yes'?'<span class="tag red">OUTSIDE ILIGAN</span>':''].join('');
+  const tel=b.mobile.replace(/[^\d+]/g,'');
+  const rowsDl=[['Date',b.date+(b.time?' · '+b.time:'')],['Event',b.type],['Venue',b.venue],['Package',b.pkg],['Total',b.total?`${b.total} (DP ${b.dp})`:''],['Guests',b.guests],
+    ['Extras',[b.hours&&b.hours!=='0'?b.hours+' extra hr':'',b.magnets&&b.magnets!=='0'?b.magnets+' magnet sets':'',b.guestbook==='Yes'?'guestbook':''].filter(Boolean).join(', ')],
+    ['Theme',b.theme],['Celebrant',b.celebrant],['Notes',b.notes]].filter(r=>r[1]);
+  return `<article class="card${isNew(b)?' new':''}" data-ref="${esc(b.ref)}">
+    <div><h3>${esc(b.name||'No name')}</h3><div class="ref">${esc(b.ref)} · sent ${esc(fmtSent(b.submitted))}</div></div>
+    <div class="tags">${tags}</div>
+    <dl>${rowsDl.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}
+      <dt>Contact</dt><dd>${tel?`<a href="tel:${esc(tel)}">${esc(b.mobile)}</a><br>`:''}${b.email?`<a href="mailto:${esc(b.email)}">${esc(b.email)}</a>`:''}${b.facebook?`<br>${esc(b.facebook)}`:''}</dd>
+      ${b.photos?`<dt>Photos</dt><dd><a href="${esc(b.photos)}" target="_blank" rel="noopener">open link</a></dd>`:''}
+    </dl>
+    ${pend&&b.clash&&b.clash.length?`<div class="clash"><b>Heads up:</b> your calendar already has ${b.clash.length} event${b.clash.length>1?'s':''} that day: ${esc(b.clash.join(', '))}</div>`:''}
+    ${s?`<div class="sure"><b>${s==='confirm'?'Confirm this booking?':'Decline this booking?'}</b>${s==='confirm'?(b.proof?'':'<span>No payment screenshot yet.</span>')+'<span>The customer gets the confirmation email and the date is added to your calendar.</span>':'<span>The customer gets an email that you can\'t accept this booking.</span>'}
+      <div class="acts"><button class="btn ${s==='confirm'?'go':'red'}" type="button" data-do="${s}">${s==='confirm'?'Yes, confirm and email':'Yes, decline and email'}</button><button class="btn" type="button" data-do="cancel">Cancel</button></div></div>`:''}
+    <div class="acts">${b.proof?'<button class="btn" type="button" data-do="proof">View payment</button>':''}
+      ${pend&&!s?'<button class="btn go" type="button" data-do="ask-confirm">Confirm</button><button class="btn red" type="button" data-do="ask-decline">Decline</button>':''}
+      ${isNew(b)?'<button class="btn" type="button" data-do="seen">Mark as seen</button>':''}</div>
+  </article>`;
+}
+function fmtSent(t){const d=new Date(t);return isNaN(d)?t:d.toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}
+
+$('tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(!t)return;view=t.dataset.v;render()});
+$('list').addEventListener('click',async e=>{
+  const btn=e.target.closest('[data-do]');if(!btn)return;
+  const ref=btn.closest('.card').dataset.ref,b=rows.find(r=>r.ref===ref),act=btn.dataset.do;
+  if(act==='ask-confirm'||act==='ask-decline'){sure[ref]=act.slice(4);markSeen(b);render();return}
+  if(act==='cancel'){delete sure[ref];render();return}
+  if(act==='seen'){markSeen(b);render();return}
+  if(act==='proof'){markSeen(b);render();return showProof(b)}
+  if(act==='confirm'||act==='decline'){
+    btn.disabled=true;btn.textContent='Sending…';
+    try{
+      const j=await api({op:act,ref});
+      delete sure[ref];
+      if(j.ok){b.status=j.status;$('status').textContent=`${ref} is ${j.status.toLowerCase()}. The customer got the email.`}
+      else if(j.error==='already'){b.status=j.status;$('status').textContent=`${ref} was already ${String(j.status).toLowerCase()}. Nothing was changed.`}
+      else $('status').textContent='Could not do that: '+(j.error||'error');
+      render();
+    }catch(err){if(err.message!=='pin'){$('status').textContent='Could not reach the booking script. Nothing was sent, try again.';btn.disabled=false;btn.textContent=act==='confirm'?'Yes, confirm and email':'Yes, decline and email'}}
+  }
+});
+async function showProof(b){
+  $('pvBody').textContent='Loading…';$('pvDrive').hidden=true;$('pv').classList.add('on');$('pvClose').focus();
+  try{
+    const j=await api({op:'proof',ref:b.ref});
+    if(!j.ok){$('pvBody').textContent=j.error||'Could not load it.';return}
+    if(j.url){$('pvDrive').href=j.url;$('pvDrive').hidden=false}
+    $('pvBody').innerHTML=j.data?`<img alt="Payment screenshot for ${esc(b.ref)}" src="data:${esc(j.mime||'image/jpeg')};base64,${j.data}">`:'The picture is too big to show here. Open it in Google Drive.';
+  }catch(e){if(e.message!=='pin')$('pvBody').textContent='Could not load it. Try again.'}
+}
+const closePv=()=>$('pv').classList.remove('on');
+$('pvClose').onclick=closePv;$('pv').addEventListener('click',e=>{if(e.target.id==='pv')closePv()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePv()});
+$('refresh').onclick=load;
+drawAlerts();render();load();
+setInterval(load,60000);
+</script>
+</body>
+</html>
