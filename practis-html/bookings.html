@@ -248,7 +248,7 @@ function money(b){
   // the full calendar notes come first: the board's Payment field is a one-line summary of them, which mixed DP and balance numbers on one line
   const raw=(b.desc?[b.desc,b.event]:[b.event,b.pay,b.pkg]).filter(Boolean).join('\n').replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,'').replace(/\(balance collected\)/gi,'');
   const lines=raw.split('\n'),find=re=>lines.find(l=>re.test(l))||'';
-  if(/\bfree\b/i.test(b.event||''))return{free:true};
+  if(/\bfree\b/i.test(b.event||'')||/^\s*free\b/im.test(b.desc||''))return{free:true}; // "FREE" in the title, or a notes line that starts with FREE
   let total=0,how='',bal=null;
   const balLine=find(/remaining|balance|kulang|to pay|payable/i);
   if(balLine){const v=nums(balLine.replace(/^.*?(remaining|balance|kulang|to pay|payable)/i,''));bal=v.length?Math.max(...v):null}
