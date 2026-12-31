@@ -283,7 +283,7 @@ function incomeLock(){
 function renderIncome(){
   $('board').className='inc';$('doneWrap').hidden=true;
   if(!adminOk)return incomeLock();
-  const list=rows.map(b=>({b,...money(b),past:bucket(b)==='done'})).sort((x,y)=>x.b.date.localeCompare(y.b.date));
+  const list=rows.filter(b=>!/^\s*TEST\b/im.test(b.desc||'')).map(b=>({b,...money(b),past:bucket(b)==='done'})) /* notes line starting with TEST = not a real booking */.sort((x,y)=>x.b.date.localeCompare(y.b.date));
   const cnt=list.filter(x=>x.total),past=cnt.filter(x=>x.past),fut=cnt.filter(x=>!x.past);
   const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
   const earned=sum(past,x=>x.total),due=sum(past,x=>Math.min(x.bal,x.total)),ahead=sum(fut,x=>x.total),est=cnt.filter(x=>x.how==='est').length;
