@@ -35,6 +35,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tally b{display:block;font:400 36px/1 VT323,monospace}
 .tally span{font-size:13px;color:var(--mut)}
 .tally .warn b{color:var(--red)}
+.tally.inc8{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:700px){.tally.inc8{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .inc h2{font:400 30px/1 VT323,monospace;margin:22px 0 8px;border-bottom:2px dashed var(--ink);padding-bottom:6px}
 .inc .tw{overflow-x:auto}.inc table{width:100%;border-collapse:collapse;font-size:14px}
 .inc th,.inc td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -288,7 +289,9 @@ function renderIncome(){
   const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
   const earned=sum(past,x=>x.total),due=sum(past,x=>Math.min(x.bal,x.total)),ahead=sum(fut,x=>x.total),est=cnt.filter(x=>x.how==='est').length;
   const none=list.filter(x=>!x.total&&!x.free);
-  $('tally').innerHTML=`<div><b>${peso(earned)}</b><span>earned (${past.length} past events)</span></div><div><b>${peso(earned-due)}</b><span>collected</span></div><div class="${due?'warn':''}"><b>${peso(due)}</b><span>balances in notes</span></div><div><b>${peso(ahead)}</b><span>booked ahead (${fut.length})</span></div><div class="${est||none.length?'warn':''}"><b>${est+none.length}</b><span>need a price</span></div>`;
+  const done=list.filter(x=>x.past),freeN=done.filter(x=>x.free).length,paidN=done.filter(x=>x.total).length;
+  $('tally').innerHTML=`<div><b>${done.length}</b><span>events catered</span></div><div><b>${paidN}</b><span>paid events</span></div><div><b>${freeN}</b><span>free events</span></div><div><b>${peso(earned)}</b><span>earned (done events)</span></div><div><b>${peso(earned-due)}</b><span>collected</span></div><div class="${due?'warn':''}"><b>${peso(due)}</b><span>balances in notes</span></div><div><b>${peso(ahead)}</b><span>booked ahead (${fut.length})</span></div><div class="${est||none.length?'warn':''}"><b>${est+none.length}</b><span>need a price</span></div>`;
+  $('tally').classList.add('inc8');
   const byM={};for(const x of past){const k=x.b.date.slice(0,7);(byM[k]=byM[k]||{n:0,t:0,c:0});byM[k].n++;byM[k].t+=x.total;byM[k].c+=x.total-Math.min(x.bal,x.total)}
   const mrows=Object.keys(byM).sort().map(k=>{const[y,m]=k.split('-').map(Number);const r=byM[k];return`<tr><td>${FULL[m-1]} ${y}</td><td class="n">${r.n}</td><td class="n">${peso(r.t)}</td><td class="n">${peso(r.c)}</td></tr>`}).join('');
   const d=x=>{const t=pd(x.b.date);return`${MON[t.getMonth()]} ${t.getDate()}${t.getFullYear()!==today.getFullYear()?' '+t.getFullYear():''}`};
@@ -300,6 +303,7 @@ function renderIncome(){
   $('admOut').onclick=()=>{adminOk=false;try{sessionStorage.removeItem('klxAdm')}catch(e){}setView('up')};
 }
 function render(){
+  $('tally').classList.remove('inc8');
   const ms=monthList();if(view!=='up'&&view!=='inc'&&!ms.includes(view))view='up';
   renderTabs(ms);
   if(view==='inc')return renderIncome();
