@@ -5956,5 +5956,9 @@
 <!-- KLX AI CHAT ASSISTANT -->
 <script src="/chat-widget.js" defer></script>
 
+<script>
+/* Hidden admin door: tap the KLX logo at the top 5 times within 3 seconds to open the admin panel (it asks for the admin PIN). */
+(function(){var n=0,t=0;document.addEventListener('click',function(e){if(!e.target.closest||!e.target.closest('.fr-brand'))return;var now=Date.now();n=now-t<3000?n+1:1;t=now;if(n>=5){n=0;location.href='admin.html'}},true)})();
+</script>
 </body>
 </html>
