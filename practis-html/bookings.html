@@ -35,6 +35,12 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tally b{display:block;font:400 36px/1 VT323,monospace}
 .tally span{font-size:13px;color:var(--mut)}
 .tally .warn b{color:var(--red)}
+.inc h2{font:400 30px/1 VT323,monospace;margin:22px 0 8px;border-bottom:2px dashed var(--ink);padding-bottom:6px}
+.inc .tw{overflow-x:auto}.inc table{width:100%;border-collapse:collapse;font-size:14px}
+.inc th,.inc td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.inc th{font-size:12px;color:var(--mut);font-weight:700}.inc td.n,.inc th.n{text-align:right;white-space:nowrap}
+.inc tr.tot td{font-weight:700;border-top:2px solid var(--ink)}.inc .est{color:var(--mut)}.inc .miss{color:var(--red)}
+.inc .inote{font-size:13px;color:var(--mut);margin:10px 0 0;line-height:1.5}.inc tr[data-open]{cursor:pointer}
 @media(max-width:700px){.tally{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:420px){.tally{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .note{font-size:13px;color:var(--mut);margin:10px 0 0}
 .hbtns{display:flex;gap:8px;flex-wrap:wrap}a.add{display:inline-flex;align-items:center;text-decoration:none}.add.sec{background:transparent;color:var(--ink);border:2px solid var(--ink)}
@@ -208,7 +214,7 @@ function chip(b){
   return`<button type="button" class="chip${ready&&!past?' ready':''}${past?' pastc':''}" data-open="${esc(b.id)}"><b>${b.time?t12(b.time):(b.timeText?esc(b.timeText):'time?')}</b><span class="ev">${esc(b.event||'Untitled')}</span><span class="st">${st}</span>${past?'':(b.att?`<span class="at">ATT: ${esc(b.att)}</span>`:'<span class="at none">NO ATTENDANT</span>')}</button>`;
 }
 function monthList(){
-  const ks=new Set([curM,...rows.map(b=>String(b.date).slice(0,7))]);if(view!=='up')ks.add(view);
+  const ks=new Set([curM,...rows.map(b=>String(b.date).slice(0,7))]);if(view!=='up'&&view!=='inc')ks.add(view);
   const s=[...ks].filter(k=>/^\d{4}-\d{2}$/.test(k)).sort();
   const out=[];let [y,m]=s[0].split('-').map(Number);const [ey,em]=s[s.length-1].split('-').map(Number);
   while(y<ey||(y===ey&&m<=em)){out.push(`${y}-${String(m).padStart(2,'0')}`);m++;if(m>12){m=1;y++}}
@@ -216,7 +222,7 @@ function monthList(){
 }
 function renderTabs(ms){
   const lab=k=>{const[y,m]=k.split('-').map(Number);return MON[m-1]+(y!==today.getFullYear()?' '+y:'')};
-  $('tabs').innerHTML=`<button type="button" class="tab" data-v="up" aria-pressed="${view==='up'}">Upcoming</button>`+
+  $('tabs').innerHTML=`<button type="button" class="tab" data-v="up" aria-pressed="${view==='up'}">Upcoming</button><button type="button" class="tab" data-v="inc" aria-pressed="${view==='inc'}">₱ Income</button>`+
     ms.map(k=>{const n=rows.filter(b=>String(b.date).startsWith(k)).length;return`<button type="button" class="tab" data-v="${k}" aria-pressed="${view===k}">${lab(k)}<small>${n}</small></button>`}).join('');
   const on=$('tabs').querySelector('[aria-pressed=true]');if(on)on.scrollIntoView({block:'nearest',inline:'nearest'});
 }
@@ -230,9 +236,57 @@ $('board').addEventListener('click',e=>{
 $('pv').addEventListener('click',e=>{if(e.target.id==='pv'||e.target.id==='pvIn'||e.target.closest('.ed'))$('pv').classList.remove('on')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('pv').classList.remove('on')});
 
+/* Income: reads amounts from each booking's calendar notes.
+   Total: "Total: ₱2,699", else DP + balance, else a price on the Package / PAID line, else Classic = ₱2,699 (estimate).
+   Balance: the largest amount on a "remaining / balance / kulang / to pay / payable" line; "paid" with none = 0.
+   To fix a number, write "Total: ₱X" (and "Balance: ₱Y" or "FULLY PAID") in the Google Calendar notes. */
+const CLASSIC_EST=2699;
+const peso=n=>'₱'+Math.round(n).toLocaleString('en-PH');
+const num=t=>{const m=String(t).match(/(\d[\d,]*(?:\.\d+)?)\s*(k)?\b/i);if(!m)return 0;let v=parseFloat(m[1].replace(/,/g,''));if(m[2])v*=1000;return v};
+const nums=t=>(String(t).match(/\d[\d,]*(?:\.\d+)?\s*k?\b/gi)||[]).map(num).filter(v=>v>=100);
+function money(b){
+  const raw=[b.event,b.pay,b.pkg,b.desc].filter(Boolean).join('\n').replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,'');
+  const lines=raw.split('\n'),find=re=>lines.find(l=>re.test(l))||'';
+  if(/\bfree\b/i.test(b.event||''))return{free:true};
+  let total=0,how='',bal=null;
+  const balLine=find(/remaining|balance|kulang|to pay|payable/i);
+  if(balLine){const v=nums(balLine.replace(/^.*?(remaining|balance|kulang|to pay|payable)/i,''));bal=v.length?Math.max(...v):null}
+  const kul=raw.match(/kulang\s*([\d,]+)/i);if(kul)bal=num(kul[1]);
+  if(bal===null&&/\b(full(y)?\s*paid|paid)\b/i.test(raw))bal=0;
+  const tl=raw.match(/total\s*:?\s*₱?\s*([\d,]+)/i);
+  const dp=raw.match(/\bDP\s*[:\-–]?\s*₱?\s*(\d[\d,]{2,})/i);
+  if(tl){total=num(tl[1]);how='notes'}
+  else if(dp&&bal){total=num(dp[1])+bal;how='notes'}
+  else{
+    const BAL=/remaining|balance|kulang|to pay|payable|transpo/i;
+    const pl=lines.filter(l=>!BAL.test(l)&&(/package|\bpaid\b|₱\s*\d/i.test(l))).join(' ');
+    const v=nums(pl).filter(x=>x>=1000);
+    if(v.length){total=Math.max(...v);how='notes'}
+    else if(b.desc&&/classic|premium|package|wedding|birthday|debut/i.test(raw)){total=CLASSIC_EST;how='est'}
+  }
+  if(bal!==null&&total&&bal>total&&how==='est')total=bal; // balance with transpo can top the estimate
+  return{total,how,bal:bal??0,unk:bal===null};
+}
+function renderIncome(){
+  $('board').className='inc';$('doneWrap').hidden=true;
+  const list=rows.map(b=>({b,...money(b),past:bucket(b)==='done'})).sort((x,y)=>x.b.date.localeCompare(y.b.date));
+  const cnt=list.filter(x=>x.total),past=cnt.filter(x=>x.past),fut=cnt.filter(x=>!x.past);
+  const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
+  const earned=sum(past,x=>x.total),due=sum(past,x=>Math.min(x.bal,x.total)),ahead=sum(fut,x=>x.total),est=cnt.filter(x=>x.how==='est').length;
+  const none=list.filter(x=>!x.total&&!x.free);
+  $('tally').innerHTML=`<div><b>${peso(earned)}</b><span>earned (${past.length} past events)</span></div><div><b>${peso(earned-due)}</b><span>collected</span></div><div class="${due?'warn':''}"><b>${peso(due)}</b><span>balances in notes</span></div><div><b>${peso(ahead)}</b><span>booked ahead (${fut.length})</span></div><div class="${est||none.length?'warn':''}"><b>${est+none.length}</b><span>need a price</span></div>`;
+  const byM={};for(const x of cnt){const k=x.b.date.slice(0,7);(byM[k]=byM[k]||{n:0,t:0,c:0});byM[k].n++;byM[k].t+=x.total;byM[k].c+=x.total-Math.min(x.bal,x.total)}
+  const mrows=Object.keys(byM).sort().map(k=>{const[y,m]=k.split('-').map(Number);const r=byM[k];return`<tr><td>${FULL[m-1]} ${y}</td><td class="n">${r.n}</td><td class="n">${peso(r.t)}</td><td class="n">${peso(r.c)}</td></tr>`}).join('');
+  const d=x=>{const t=pd(x.b.date);return`${MON[t.getMonth()]} ${t.getDate()}${t.getFullYear()!==today.getFullYear()?' '+t.getFullYear():''}`};
+  const erows=list.map(x=>`<tr data-open="${esc(x.b.id)}"><td>${d(x)}</td><td>${esc(x.b.event||'Untitled')}</td><td class="n ${x.free?'est':x.how==='est'?'est':x.total?'':'miss'}">${x.free?'free':x.total?(x.how==='est'?'~'+peso(x.total):peso(x.total)):'no price'}</td><td class="n${x.bal?' miss':''}">${x.total&&x.bal?peso(x.bal):x.total?(x.unk?'?':'paid'):''}</td></tr>`).join('');
+  $('board').innerHTML=`<h2>BY MONTH</h2><div class="tw"><table><tr><th>Month</th><th class="n">Events</th><th class="n">Income</th><th class="n">Collected</th></tr>${mrows}<tr class="tot"><td>All</td><td class="n">${cnt.length}</td><td class="n">${peso(earned+ahead)}</td><td class="n">${peso(earned+ahead-sum(cnt,x=>Math.min(x.bal,x.total)))}</td></tr></table></div>
+  <h2>EVERY BOOKING</h2><div class="tw"><table><tr><th>Date</th><th>Event</th><th class="n">Amount</th><th class="n">Balance</th></tr>${erows}</table></div>
+  <p class="inote">Amounts come from each booking's Google Calendar notes. <b>?</b> = notes don't say if it's paid (counted as collected). <b>~</b> = no price written, counted as Classic ${peso(CLASSIC_EST)}. <span class="miss">no price</span> = not counted. To fix one, open it in Google Calendar and add a line like <b>Total: ₱3,099</b>, and change the balance line to <b>FULLY PAID</b> once collected. Transpo fees count only when they are in a balance line. Hide test bookings with Add note &gt; Hide from board. Tap a row for details.</p>`;
+}
 function render(){
-  const ms=monthList();if(view!=='up'&&!ms.includes(view))view='up';
+  const ms=monthList();if(view!=='up'&&view!=='inc'&&!ms.includes(view))view='up';
   renderTabs(ms);
+  if(view==='inc')return renderIncome();
   if(view!=='up'){
     const[y,m]=view.split('-').map(Number);
     const l=rows.filter(b=>String(b.date).startsWith(view)).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
