@@ -37,7 +37,7 @@ Add-ons:
 - Guestbook: P500
 - Transport outside Iligan City: fee depends on the venue, we confirm it with the client
 
-Promo: Ber Month Promo. Book within October for November and December events. Limited slots only.
+Promo: no promo is running right now. The prices above are our regular rates. Limited slots only.
 
 How to book: on our website (${BOOKING_URL}), tap "Book Now", pick an open date on the calendar, and fill out the booking form. Then pay the 50% downpayment using our QR code and send the payment screenshot. We email the booking confirmation once it is verified. The date is officially reserved once the downpayment is received.
 

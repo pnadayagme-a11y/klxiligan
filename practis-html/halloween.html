@@ -561,11 +561,6 @@
         </div>
         <hr class="dash">
 
-        <!-- PROMO COUNTDOWN (change the date in the script: search PROMO_END) -->
-        <div class="promo-strip" id="promoStrip" hidden>
-            BER MONTH PROMO ENDS HALLOWEEN NIGHT <b id="promoTime"></b>
-        </div>
-
         <div class="lines">
             <div class="line"><span>COSTUMES</span><span class="leader"></span><span>x UNLIMITED</span></div>
             <div class="line"><span>SCREAMS</span><span class="leader"></span><span>x UNLIMITED</span></div>
@@ -732,25 +727,6 @@
     document.querySelectorAll(".book-link").forEach(function (a) {
         a.href = BOOKING_URL;
     });
-
-    // ===== PROMO COUNTDOWN =====
-    // Same end date as the main site. To hide the strip, set PROMO_END = "";
-    var PROMO_END = "2026-10-31T23:59:59+08:00";
-    var strip = document.getElementById("promoStrip");
-    var timeBox = document.getElementById("promoTime");
-
-    function tick() {
-        var left = PROMO_END ? new Date(PROMO_END) - new Date() : 0;
-        if (left <= 0) { strip.hidden = true; return; }
-        var d = Math.floor(left / 86400000);
-        var h = Math.floor(left / 3600000) % 24;
-        var m = Math.floor(left / 60000) % 60;
-        var s = Math.floor(left / 1000) % 60;
-        timeBox.textContent = d + "D " + String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
-        strip.hidden = false;
-    }
-    tick();
-    setInterval(tick, 1000);
 
     // ===== SPOOKY SOUNDS =====
     // Suspense music made by the browser (no audio files needed).
@@ -1020,8 +996,7 @@
         { type: "treat", text: "4 spooky layouts, customized for your party. Your guests pick their fave." },
         { type: "trick", text: "Your barkada will photobomb every single shot. You'll love it anyway." },
         { type: "trick", text: "Someone will come as a ghost and still show up in the photo." },
-        { type: "trick", text: "Your costume will look 10x scarier in black and white." },
-        { type: "trick", text: "The Ber Month Promo vanishes at midnight on Halloween. Spooky, right?" }
+        { type: "trick", text: "Your costume will look 10x scarier in black and white." }
     ];
     var last = -1;
     document.getElementById("totBtn").addEventListener("click", function () {

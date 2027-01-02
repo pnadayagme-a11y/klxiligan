@@ -5,8 +5,8 @@
 (function () {
   const API_URL = "/api/chat";
   const WELCOME =
-    "Hi po! Welcome to KLX Receipt Photobooth 🧾\nAsk me about our packages, promos, or how to book.";
-  const QUICK = ["Packages & prices", "Ber Month Promo", "How to book?"];
+    "Hi po! Welcome to KLX Receipt Photobooth 🧾\nAsk me about our packages, rates, or how to book.";
+  const QUICK = ["Packages & prices", "How to book?"];
 
   // Fonts (same as KLX branding)
   const font = document.createElement("link");
